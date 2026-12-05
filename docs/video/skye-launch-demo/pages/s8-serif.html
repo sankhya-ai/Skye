@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:'NotoS';src:url('../assets/fonts/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
 html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
-.line{position:absolute;left:0;right:0;display:flex;justify-content:center}
-.w{font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:140px;letter-spacing:-2px;white-space:pre;background:linear-gradient(100deg,#17181b 20%,#2f9dff 55%,#7aa7ff 80%);-webkit-background-clip:text;background-clip:text;color:transparent;will-change:transform,opacity;padding-right:.18em}
+.line{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:34px}
+.w{font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:140px;letter-spacing:-2px;white-space:pre;background:linear-gradient(100deg,#17181b 20%,#2f9dff 55%,#7aa7ff 80%);-webkit-background-clip:text;background-clip:text;color:transparent;will-change:transform,opacity;}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 </style></head><body>
 <div id="stage"></div><canvas id="cv"></canvas>
@@ -11,12 +11,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
 const ctx=cv.getContext('2d'),gr=grainDiv(.05);
 const L1=['Every','big','idea'],L2=['deserves','a','crew.'];
-function lay(words,y){const row=document.createElement('div');row.className='line';row.style.top='calc(50% + '+y+'px)';
+function lay(words,y){const row=document.createElement('div');row.className='line';row.style.top='50%';row.style.transform='translateY('+y+'px)';
   const els=[];
   for(const w of words){const d=document.createElement('div');d.className='w';d.textContent=w;
     row.appendChild(d);els.push(d);}
   document.getElementById('stage').appendChild(row);return els;}
-const l1=lay(L1,'-250px'),l2=lay(L2,'-70px');
+const l1=lay(L1,-180),l2=lay(L2,0);
 window.film={duration:3.2,ready:document.fonts.ready,frame(t){
   ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
   l1.forEach((el,i)=>{const p=seg(t,.3+i*.2,.9+i*.2);p>0?scatterIn(el,p,i*1.3+2,10):el.style.opacity=0;});
