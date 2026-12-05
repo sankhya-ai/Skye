@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0}
+#pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#17181b;color:#f6f6f4;font-family:'Noto',sans-serif;font-weight:500;font-size:34px;padding:26px 44px;border-radius:999px;display:flex;align-items:center;gap:16px;box-shadow:0 24px 60px rgba(23,24,27,.25)}
+#dot{width:18px;height:18px;border-radius:50%;background:#4e83b0}
+#dots{display:inline-block;width:52px;text-align:left}
+</style></head><body>
+<svg id="rings" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<div id="pill"><span id="dot"></span>Sketching your shots<span id="dots"></span></div>
+<script>
+const svg=document.getElementById('rings');
+let s='';
+for(let i=1;i<=5;i++){s+='<circle cx="960" cy="540" r="'+(140+i*130)+'" fill="none" stroke="#17181b" stroke-opacity="'+(0.10-i*0.014)+'" stroke-width="1.5"/>';}
+svg.innerHTML=s;
+const ease=t=>1-Math.pow(1-t,3);
+function seg(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}
+window.film={duration:1.8,ready:document.fonts.ready,frame(t){
+  const pill=document.getElementById('pill');
+  const i=ease(seg(t,.08,.5));
+  pill.style.opacity=i;
+  pill.style.transform='translate(-50%,-50%) scale('+(0.88+0.12*i)+')';
+  document.getElementById('dots').textContent='.'.repeat(1+Math.floor(t*2.6)%3);
+  document.getElementById('dot').style.opacity=String(.5+.5*Math.sin(t*7));
+}};
+</script></body></html>

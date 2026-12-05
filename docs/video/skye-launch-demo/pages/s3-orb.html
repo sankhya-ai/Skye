@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+svg#arcs{position:absolute;inset:0;width:100%;height:100%}
+#mark{position:absolute;left:64px;bottom:56px;font-family:'Noto',sans-serif;font-weight:700;font-size:40px;color:#17181b;letter-spacing:-2px;display:flex;align-items:center;gap:10px}
+#mark i{width:16px;height:16px;border-radius:50%;background:#4e83b0;display:inline-block}
+#tag{position:absolute;right:64px;bottom:64px;font-family:'Noto',sans-serif;font-weight:500;font-size:26px;color:rgba(23,24,27,.66);text-align:right;line-height:1.35;letter-spacing:-.5px}
+</style></head><body>
+<canvas id="gl"></canvas>
+<svg id="arcs" viewBox="0 0 1920 1080">
+  <g id="a1"><ellipse cx="960" cy="540" rx="640" ry="200" fill="none" stroke="#17181b" stroke-opacity=".28" stroke-width="2" transform="rotate(-16 960 540)"/></g>
+  <g id="a2"><ellipse cx="960" cy="540" rx="520" ry="330" fill="none" stroke="#17181b" stroke-opacity=".2" stroke-width="1.5" transform="rotate(24 960 540)"/></g>
+  <circle id="sat" r="9" fill="#4e83b0"/>
+</svg>
+<div id="mark">skye<i></i></div>
+<div id="tag">Your Claude Code. Your Codex.<br>A whole engineering team.</div>
+<script>
+const cv=document.getElementById('gl');
+const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:true});
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;uniform vec2 R;uniform float T;
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);
+  vec3 cream=vec3(.965,.965,.957);
+  vec3 c=vec3(0.,.05+.03*sin(T*.9),0.);
+  float r=.40;
+  vec3 ro=vec3(0.,0.,2.2);
+  vec3 rd=normalize(vec3(uv,-2.2));
+  vec3 col=cream;
+  vec3 oc=ro-c;
+  float b=dot(oc,rd);float h=b*b-(dot(oc,oc)-r*r);
+  if(h>0.){h=sqrt(h);float t=-b-h;
+    if(t>0.){
+      vec3 p=ro+rd*t;vec3 n=normalize(p-c);
+      vec3 L=normalize(vec3(.6*cos(T*.35)+.5,.85,.6*sin(T*.35)+.45));
+      float dif=clamp(dot(n,L)*.5+.5,0.,1.);
+      vec3 deep=vec3(.12,.24,.35);
+      vec3 mid=vec3(.31,.51,.69);
+      vec3 lite=vec3(.76,.89,.98);
+      float g=clamp(n.y*.5+.5,0.,1.);
+      vec3 base=mix(deep,mid,smoothstep(.02,.55,g));
+      base=mix(base,lite,smoothstep(.5,.98,g));
+      vec3 c3=base*(.38+.62*dif);
+      vec3 hv=normalize(L-rd);
+      c3+=vec3(1.)*pow(clamp(dot(n,hv),0.,1.),90.)*.95;
+      c3+=vec3(.6,.8,1.)*pow(clamp(dot(n,hv),0.,1.),18.)*.18;
+      float fr=pow(1.-clamp(dot(n,-rd),0.,1.),3.);
+      c3=mix(c3,cream*1.03,fr*.5);
+      float aa=smoothstep(0.,.004,t*0.+ (h));
+      col=c3;
+    }
+  }
+  float d=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)/255.;
+  gl_FragColor=vec4(col+d,1.);
+}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T');
+function size(){cv.width=innerWidth;cv.height=innerHeight;gl.viewport(0,0,cv.width,cv.height)}
+size();addEventListener('resize',size);
+const ease=t=>1-Math.pow(1-t,3);
+function seg(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}
+window.film={duration:6.4,ready:document.fonts.ready,frame(t){
+  gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,t);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  const rot=t*8;
+  document.getElementById('a1').setAttribute('transform','rotate('+rot.toFixed(2)+' 960 540)');
+  document.getElementById('a2').setAttribute('transform','rotate('+(-rot*.7).toFixed(2)+' 960 540)');
+  const th=t*.9+1, rx=640, ry=200, tilt=-16*Math.PI/180;
+  const ex=rx*Math.cos(th), ey=ry*Math.sin(th);
+  const sx=960+ex*Math.cos(tilt)-ey*Math.sin(tilt), sy=540+ex*Math.sin(tilt)+ey*Math.cos(tilt);
+  const sat=document.getElementById('sat');sat.setAttribute('cx',sx.toFixed(1));sat.setAttribute('cy',sy.toFixed(1));
+  const fi=ease(seg(t,.7,1.5));
+  document.getElementById('mark').style.opacity=fi;
+  document.getElementById('tag').style.opacity=fi;
+  const intro=ease(seg(t,0,.6));
+  document.getElementById('arcs').style.opacity=intro;
+  cv.style.opacity=intro;
+}};
+</script></body></html>

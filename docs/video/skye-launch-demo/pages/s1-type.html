@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+.p{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:'Noto',sans-serif;font-weight:600;color:#17181b;font-size:76px;letter-spacing:-2px}
+</style></head><body>
+<div class="p" id="p1">Your agents aren&#8217;t the problem</div>
+<div class="p" id="p2" style="font-size:92px;font-weight:700">The chaos is!</div>
+<script>
+const ease=t=>1-Math.pow(1-t,3);
+function seg(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}
+function show(el,t,inA,outA){
+  const i=ease(seg(t,inA,inA+.45)), o=outA?1-ease(seg(t,outA,outA+.3)):1;
+  el.style.opacity=String(i*o);
+  el.style.transform='translateY(calc(-50% + '+((1-i)*26-(1-o)*16)+'px))';
+  el.style.filter='blur('+((1-i)*6)+'px)';
+}
+window.film={duration:5,ready:document.fonts.ready,frame(t){
+  show(document.getElementById('p1'),t,.25,2.15);
+  show(document.getElementById('p2'),t,2.55,0);
+}};
+</script></body></html>

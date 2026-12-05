@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-SemiBold.ttf');font-weight:600}
+html,body{margin:0;height:100%;overflow:hidden;background:#2c4f6c}
+canvas#bg{position:absolute;inset:0;width:100%;height:100%}
+#zoom{position:absolute;inset:0}
+#card{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:880px;background:rgba(255,255,255,.97);border-radius:30px;box-shadow:0 34px 90px rgba(13,25,38,.35);padding:34px 36px 30px}
+#row{display:flex;align-items:center;gap:18px}
+#orb{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#b9d9f5,#4e83b0 55%,#22405c);flex:none}
+#typed{font-family:'Noto',sans-serif;font-weight:500;font-size:36px;color:#17181b;letter-spacing:-.5px;white-space:pre}
+#caret{display:inline-block;width:3px;height:38px;background:#4e83b0;vertical-align:-6px;margin-left:2px}
+#send{margin-left:auto;width:62px;height:62px;border-radius:50%;background:#c9d4dd;display:flex;align-items:center;justify-content:center;flex:none;transition:none}
+#send svg{width:28px;height:28px}
+#pills{position:absolute;left:50%;top:calc(47% + 150px);transform:translateX(-50%);display:flex;gap:16px}
+.pill{font-family:'Noto',sans-serif;font-weight:500;font-size:27px;color:#fff;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.6);padding:15px 30px;border-radius:999px;box-shadow:0 8px 24px rgba(13,25,38,.25)}
+#cursor{position:absolute;left:0;top:0;width:52px;height:52px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(13,25,38,.4))}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="zoom">
+  <div id="card">
+    <div id="row">
+      <div id="orb"></div><span id="typed"></span><span id="caret"></span>
+      <div id="send"><svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+  </div>
+  <div id="pills"><div class="pill">Launch video</div><div class="pill">Reel</div><div class="pill">Product demo</div><div class="pill">Teaser</div></div>
+</div>
+<div id="cursor"><svg viewBox="0 0 24 24"><path d="M4 2l16 9.5-7.2 1.8L9 21z" fill="#17181b" stroke="#fff" stroke-width="1.4"/></svg></div>
+<script>
+const TEXT='Build me a launch video for my product';
+const bg=document.getElementById('bg'),ctx=bg.getContext('2d');
+function size(){bg.width=innerWidth;bg.height=innerHeight}size();addEventListener('resize',size);
+function drawBG(t){
+  const W=bg.width,H=bg.height;
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#1d3a55');g.addColorStop(.55,'#3a6ea0');g.addColorStop(1,'#7fb2e5');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const blobs=[
+    {x:.30+.10*Math.sin(t*.5),y:.30+.09*Math.cos(t*.42),r:.62,c:'rgba(143,192,238,.85)'},
+    {x:.78+.08*Math.cos(t*.6+.7),y:.72+.07*Math.sin(t*.5),r:.55,c:'rgba(34,64,92,.9)'},
+    {x:.58+.12*Math.sin(t*.34+2.1),y:.12+.05*Math.cos(t*.5),r:.5,c:'rgba(224,238,251,.75)'}
+  ];
+  for(const b of blobs){
+    const rg=ctx.createRadialGradient(b.x*W,b.y*H,0,b.x*W,b.y*H,b.r*Math.min(W,H));
+    rg.addColorStop(0,b.c);rg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  }
+}
+const ease=t=>1-Math.pow(1-t,3);
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function seg(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}
+const lerp=(a,b,u)=>a+(b-a)*u;
+window.film={duration:6,ready:document.fonts.ready,frame(t){
+  drawBG(t);
+  const pills=document.querySelectorAll('.pill');
+  pills.forEach((p,i)=>{
+    const u=ease(seg(t,.4+i*.22,.85+i*.22));
+    p.style.opacity=u;p.style.transform='translateY('+((1-u)*14)+'px)';
+  });
+  const n=Math.max(0,Math.min(TEXT.length,Math.floor((t-1.25)/.055)));
+  document.getElementById('typed').textContent=TEXT.slice(0,n);
+  document.getElementById('caret').style.opacity=(t>1.1&&(Math.floor(t*2.2)%2===0||n<TEXT.length&&n>0))?1:0;
+  const send=document.getElementById('send');
+  const ready=n>=TEXT.length;
+  send.style.background=ready?'#4e83b0':'#c9d4dd';
+  const sr=send.getBoundingClientRect();
+  const tx=sr.left+sr.width/2,ty=sr.top+sr.height/2;
+  const m=easeIO(seg(t,3.7,4.5));
+  const sx=innerWidth*.66,sy=innerHeight*1.18;
+  let cx=lerp(sx,tx,m),cy=lerp(sy,ty,m);
+  const cur=document.getElementById('cursor');
+  const click=seg(t,4.55,4.67)-seg(t,4.72,4.85);
+  cur.style.transform='translate('+(cx-8)+'px,'+(cy-6)+'px) scale('+(1-.22*Math.max(0,click))+')';
+  cur.style.opacity=seg(t,3.6,3.75);
+  const card=document.getElementById('card');
+  const lift=ease(seg(t,4.6,5.1));
+  card.style.transform='translate(-50%,-50%) translateY('+(-10*lift)+'px)';
+  card.style.boxShadow='0 '+(34+20*lift)+'px '+(90+30*lift)+'px rgba(13,25,38,'+(.35+.15*lift)+')';
+  document.getElementById('zoom').style.transform='scale('+(1+.05*easeIO(seg(t,4.9,6)))+')';
+  document.getElementById('zoom').style.transformOrigin='50% 47%';
+}};
+</script></body></html>
