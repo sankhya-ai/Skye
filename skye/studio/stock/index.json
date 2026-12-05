@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "policy": "Only items whose source metadata states a license are admitted. License and page URL are recorded per item; verify again before commercial use.",
+  "items": [
+    {
+      "id": "NASA-Ultra-High-Definition",
+      "title": "NASA Ultra High Definition",
+      "year": "",
+      "era": "unknown",
+      "category": "space",
+      "tags": [
+        "nasa",
+        "earth",
+        "space",
+        "4k"
+      ],
+      "mood": [
+        "awe",
+        "modern"
+      ],
+      "runtime": "",
+      "license": "Public domain (CC0/PD Mark 1.0)",
+      "license_url": "http://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/NASA-Ultra-High-Definition",
+      "download_url": "https://archive.org/download/NASA-Ultra-High-Definition/4kRedKickoff-teaser.mp4",
+      "bytes": 2168450,
+      "attribution": "NASA Ultra High Definition (), Internet Archive"
+    },
+    {
+      "id": "GeneralH1928",
+      "title": "General Health Habits",
+      "year": "1928",
+      "era": "1920s",
+      "category": "health",
+      "tags": [
+        "1920s",
+        "hygiene",
+        "school"
+      ],
+      "mood": [
+        "quaint",
+        "historic"
+      ],
+      "runtime": "13:57",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/GeneralH1928",
+      "download_url": "https://archive.org/download/GeneralH1928/GeneralH1928_512kb.mp4",
+      "bytes": 26436706,
+      "attribution": "General Health Habits (1928), Internet Archive"
+    },
+    {
+      "id": "AboutBan1935",
+      "title": "About Bananas",
+      "year": "1935",
+      "era": "1930s",
+      "category": "food-industry",
+      "tags": [
+        "bananas",
+        "commercial",
+        "plantation"
+      ],
+      "mood": [
+        "cheerful",
+        "promotional"
+      ],
+      "runtime": "11:03",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/AboutBan1935",
+      "download_url": "https://archive.org/download/AboutBan1935/AboutBan1935_512kb.mp4",
+      "bytes": 45941165,
+      "attribution": "About Bananas (1935), Internet Archive"
+    },
+    {
+      "id": "SpotNews1937",
+      "title": "Spot News",
+      "year": "1937",
+      "era": "1930s",
+      "category": "newsreel",
+      "tags": [
+        "news",
+        "press",
+        "cameras"
+      ],
+      "mood": [
+        "urgent",
+        "historic"
+      ],
+      "runtime": "9:15",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/SpotNews1937",
+      "download_url": "https://archive.org/download/SpotNews1937/SpotNews1937_512kb.mp4",
+      "bytes": 39301802,
+      "attribution": "Spot News (1937), Internet Archive"
+    },
+    {
+      "id": "hindenberg_explodes",
+      "title": "Hindenburg Explodes",
+      "year": "1937",
+      "era": "1930s",
+      "category": "newsreel",
+      "tags": [
+        "disaster",
+        "airship",
+        "fire"
+      ],
+      "mood": [
+        "dramatic",
+        "historic"
+      ],
+      "runtime": "0:05:26",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/hindenberg_explodes",
+      "download_url": "https://archive.org/download/hindenberg_explodes/hindenberg_explodes_512kb.mp4",
+      "bytes": 23801121,
+      "attribution": "Hindenburg Explodes (1937), Internet Archive"
+    },
+    {
+      "id": "ParkCons1938",
+      "title": "Park Conscious",
+      "year": "1938",
+      "era": "1930s",
+      "category": "outdoors",
+      "tags": [
+        "parks",
+        "litter",
+        "nature"
+      ],
+      "mood": [
+        "earnest",
+        "sunny"
+      ],
+      "runtime": "7:41",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/ParkCons1938",
+      "download_url": "https://archive.org/download/ParkCons1938/ParkCons1938_512kb.mp4",
+      "bytes": 33376894,
+      "attribution": "Park Conscious (1938), Internet Archive"
+    },
+    {
+      "id": "CaseofSp1940",
+      "title": "Case of Spring Fever, A",
+      "year": "1940",
+      "era": "1940s",
+      "category": "animation",
+      "tags": [
+        "springs",
+        "stop-motion",
+        "whimsy"
+      ],
+      "mood": [
+        "playful",
+        "energetic"
+      ],
+      "runtime": "8:15",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/CaseofSp1940",
+      "download_url": "https://archive.org/download/CaseofSp1940/CaseofSp1940_512kb.mp4",
+      "bytes": 35121606,
+      "attribution": "Case of Spring Fever, A (1940), Internet Archive"
+    },
+    {
+      "id": "Experime1940",
+      "title": "Experiments in the Revival of Organisms",
+      "year": "1940",
+      "era": "1940s",
+      "category": "science",
+      "tags": [
+        "laboratory",
+        "soviet",
+        "animals"
+      ],
+      "mood": [
+        "eerie",
+        "historic"
+      ],
+      "runtime": "19:31",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Experime1940",
+      "download_url": "https://archive.org/download/Experime1940/Experime1940_512kb.mp4",
+      "bytes": 83015320,
+      "attribution": "Experiments in the Revival of Organisms (1940), Internet Archive"
+    },
+    {
+      "id": "DontBeaS1947",
+      "title": "Don't Be a Sucker",
+      "year": "1947",
+      "era": "1940s",
+      "category": "civil-defense",
+      "tags": [
+        "propaganda",
+        "tolerance",
+        "postwar"
+      ],
+      "mood": [
+        "solemn",
+        "historic"
+      ],
+      "runtime": "17:21",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/DontBeaS1947",
+      "download_url": "https://archive.org/download/DontBeaS1947/DontBeaS1947_512kb.mp4",
+      "bytes": 74149387,
+      "attribution": "Don't Be a Sucker (1947), Internet Archive"
+    },
+    {
+      "id": "JoanAvoi1947",
+      "title": "Joan Avoids a Cold",
+      "year": "1947",
+      "era": "1940s",
+      "category": "health",
+      "tags": [
+        "cold",
+        "school",
+        "children"
+      ],
+      "mood": [
+        "earnest",
+        "cozy"
+      ],
+      "runtime": "10:24",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/JoanAvoi1947",
+      "download_url": "https://archive.org/download/JoanAvoi1947/JoanAvoi1947_512kb.mp4",
+      "bytes": 44056499,
+      "attribution": "Joan Avoids a Cold (1947), Internet Archive"
+    },
+    {
+      "id": "PrivateL1947",
+      "title": "Private Life of a Cat",
+      "year": "1947",
+      "era": "1940s",
+      "category": "animals",
+      "tags": [
+        "cats",
+        "kittens",
+        "pets"
+      ],
+      "mood": [
+        "gentle",
+        "charming"
+      ],
+      "runtime": "22:01",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/PrivateL1947",
+      "download_url": "https://archive.org/download/PrivateL1947/PrivateL1947_512kb.mp4",
+      "bytes": 92036815,
+      "attribution": "Private Life of a Cat (1947), Internet Archive"
+    },
+    {
+      "id": "Usingthe1947",
+      "title": "Using the Bank",
+      "year": "1947",
+      "era": "1940s",
+      "category": "finance",
+      "tags": [
+        "bank",
+        "money",
+        "education"
+      ],
+      "mood": [
+        "earnest",
+        "instructional"
+      ],
+      "runtime": "10:24",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Usingthe1947",
+      "download_url": "https://archive.org/download/Usingthe1947/Usingthe1947_512kb.mp4",
+      "bytes": 44069496,
+      "attribution": "Using the Bank (1947), Internet Archive"
+    },
+    {
+      "id": "Careofth1949",
+      "title": "Care of the Skin",
+      "year": "1949",
+      "era": "1940s",
+      "category": "health",
+      "tags": [
+        "skin",
+        "hygiene",
+        "teenagers"
+      ],
+      "mood": [
+        "instructional",
+        "earnest"
+      ],
+      "runtime": "10:19",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Careofth1949",
+      "download_url": "https://archive.org/download/Careofth1949/Careofth1949_512kb.mp4",
+      "bytes": 44739135,
+      "attribution": "Care of the Skin (1949), Internet Archive"
+    },
+    {
+      "id": "Sleepfor1950",
+      "title": "Sleep for Health",
+      "year": "1950",
+      "era": "1950s",
+      "category": "health",
+      "tags": [
+        "sleep",
+        "children",
+        "bedtime"
+      ],
+      "mood": [
+        "calm",
+        "cozy"
+      ],
+      "runtime": "10:44",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Sleepfor1950",
+      "download_url": "https://archive.org/download/Sleepfor1950/Sleepfor1950_512kb.mp4",
+      "bytes": 45590108,
+      "attribution": "Sleep for Health (1950), Internet Archive"
+    },
+    {
+      "id": "DuckandC1951",
+      "title": "Duck and Cover",
+      "year": "1951",
+      "era": "1950s",
+      "category": "civil-defense",
+      "tags": [
+        "cold-war",
+        "school",
+        "safety",
+        "iconic"
+      ],
+      "mood": [
+        "tense",
+        "quirky"
+      ],
+      "runtime": "9:15",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/DuckandC1951",
+      "download_url": "https://archive.org/download/DuckandC1951/DuckandC1951_512kb.mp4",
+      "bytes": 39240901,
+      "attribution": "Duck and Cover (1951), Internet Archive"
+    },
+    {
+      "id": "HealthYo1953",
+      "title": "Health: Your Posture",
+      "year": "1953",
+      "era": "1950s",
+      "category": "health",
+      "tags": [
+        "posture",
+        "school",
+        "exercise"
+      ],
+      "mood": [
+        "instructional",
+        "brisk"
+      ],
+      "runtime": "10:20",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/HealthYo1953",
+      "download_url": "https://archive.org/download/HealthYo1953/HealthYo1953_512kb.mp4",
+      "bytes": 45302373,
+      "attribution": "Health: Your Posture (1953), Internet Archive"
+    },
+    {
+      "id": "EatforHe1954",
+      "title": "Eat for Health",
+      "year": "1954",
+      "era": "1950s",
+      "category": "food-industry",
+      "tags": [
+        "nutrition",
+        "meals",
+        "school"
+      ],
+      "mood": [
+        "earnest",
+        "cheerful"
+      ],
+      "runtime": "10:23",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/EatforHe1954",
+      "download_url": "https://archive.org/download/EatforHe1954/EatforHe1954_512kb.mp4",
+      "bytes": 44562696,
+      "attribution": "Eat for Health (1954), Internet Archive"
+    },
+    {
+      "id": "HowtoGoP1954",
+      "title": "How to Go Places",
+      "year": "1954",
+      "era": "1950s",
+      "category": "travel",
+      "tags": [
+        "cars",
+        "road",
+        "family",
+        "mid-century"
+      ],
+      "mood": [
+        "optimistic",
+        "sunny"
+      ],
+      "runtime": "10:40",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/HowtoGoP1954",
+      "download_url": "https://archive.org/download/HowtoGoP1954/HowtoGoP1954_512kb.mp4",
+      "bytes": 45280790,
+      "attribution": "How to Go Places (1954), Internet Archive"
+    },
+    {
+      "id": "Popeye_Cooking_With_Gags_1954",
+      "title": "Popeye: Cooking With Gags",
+      "year": "1954",
+      "era": "1950s",
+      "category": "animation",
+      "tags": [
+        "popeye",
+        "cartoon",
+        "cooking"
+      ],
+      "mood": [
+        "playful",
+        "slapstick"
+      ],
+      "runtime": "06:33",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Popeye_Cooking_With_Gags_1954",
+      "download_url": "https://archive.org/download/Popeye_Cooking_With_Gags_1954/Popeye_Cookin_with_Gags_512kb.mp4",
+      "bytes": 28652893,
+      "attribution": "Popeye: Cooking With Gags (1954), Internet Archive"
+    },
+    {
+      "id": "Sniffles1955",
+      "title": "Sniffles and Sneezes",
+      "year": "1955",
+      "era": "1950s",
+      "category": "health",
+      "tags": [
+        "cold",
+        "sneeze",
+        "children"
+      ],
+      "mood": [
+        "light",
+        "instructional"
+      ],
+      "runtime": "9:43",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Sniffles1955",
+      "download_url": "https://archive.org/download/Sniffles1955/Sniffles1955_512kb.mp4",
+      "bytes": 40955591,
+      "attribution": "Sniffles and Sneezes (1955), Internet Archive"
+    },
+    {
+      "id": "Popeye_Nearlyweds",
+      "title": "Popeye the Sailor: Nearlyweds",
+      "year": "1956",
+      "era": "1950s",
+      "category": "animation",
+      "tags": [
+        "popeye",
+        "cartoon",
+        "wedding"
+      ],
+      "mood": [
+        "playful",
+        "romantic"
+      ],
+      "runtime": "6:14",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Popeye_Nearlyweds",
+      "download_url": "https://archive.org/download/Popeye_Nearlyweds/Popeye_Nearlyweds_512kb.mp4",
+      "bytes": 27212000,
+      "attribution": "Popeye the Sailor: Nearlyweds (1956), Internet Archive"
+    },
+    {
+      "id": "Popeye_forPresident",
+      "title": "Popeye for President",
+      "year": "1956",
+      "era": "1950s",
+      "category": "animation",
+      "tags": [
+        "popeye",
+        "cartoon",
+        "election"
+      ],
+      "mood": [
+        "playful",
+        "energetic"
+      ],
+      "runtime": "6:10",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Popeye_forPresident",
+      "download_url": "https://archive.org/download/Popeye_forPresident/Popeye_forPresident_512kb.mp4",
+      "bytes": 26989036,
+      "attribution": "Popeye for President (1956), Internet Archive"
+    },
+    {
+      "id": "spree_lunch",
+      "title": "Spree Lunch",
+      "year": "1957",
+      "era": "1950s",
+      "category": "animation",
+      "tags": [
+        "popeye",
+        "cartoon",
+        "food"
+      ],
+      "mood": [
+        "playful",
+        "fast"
+      ],
+      "runtime": "0:06:03",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/spree_lunch",
+      "download_url": "https://archive.org/download/spree_lunch/spree_lunch_512kb.mp4",
+      "bytes": 26496532,
+      "attribution": "Spree Lunch (1957), Internet Archive"
+    },
+    {
+      "id": "HaveITol1958",
+      "title": "Have I Told You Lately That I Love You?",
+      "year": "1958",
+      "era": "1950s",
+      "category": "romance",
+      "tags": [
+        "dreamy",
+        "couples",
+        "surreal"
+      ],
+      "mood": [
+        "dreamy",
+        "romantic"
+      ],
+      "runtime": "14:21",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/HaveITol1958",
+      "download_url": "https://archive.org/download/HaveITol1958/HaveITol1958_512kb.mp4",
+      "bytes": 63844381,
+      "attribution": "Have I Told You Lately That I Love You? (1958), Internet Archive"
+    },
+    {
+      "id": "Apollo1116mmOnboardFilm",
+      "title": "APOLLO 11 16MM ONBOARD FILM",
+      "year": "1969",
+      "era": "1960s",
+      "category": "space",
+      "tags": [
+        "apollo",
+        "moon",
+        "earth",
+        "astronauts",
+        "nasa"
+      ],
+      "mood": [
+        "awe",
+        "historic"
+      ],
+      "runtime": "",
+      "license": "Public domain (NASA, US Government work; see NASA media guidelines)",
+      "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Apollo1116mmOnboardFilm",
+      "download_url": "https://archive.org/download/Apollo1116mmOnboardFilm/apollo11_6_1_512kb.mp4",
+      "bytes": 350636310,
+      "attribution": "APOLLO 11 16MM ONBOARD FILM (1969), Internet Archive"
+    },
+    {
+      "id": "FromtheG1954",
+      "title": "From the Ground Up",
+      "year": "1954",
+      "era": "1950s",
+      "category": "industry",
+      "tags": [
+        "construction",
+        "engineering",
+        "work"
+      ],
+      "mood": [
+        "heroic",
+        "industrial"
+      ],
+      "runtime": "18:31",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/FromtheG1954",
+      "download_url": "https://archive.org/download/FromtheG1954/FromtheG1954_512kb.mp4",
+      "bytes": 81080331,
+      "attribution": "From the Ground Up (1954), Internet Archive"
+    },
+    {
+      "id": "Personal1950",
+      "title": "Personal Hygiene (Part I)",
+      "year": "1950",
+      "era": "1950s",
+      "category": "health",
+      "tags": [
+        "hygiene",
+        "grooming",
+        "teenagers"
+      ],
+      "mood": [
+        "instructional",
+        "quirky"
+      ],
+      "runtime": "14:17",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/Personal1950",
+      "download_url": "https://archive.org/download/Personal1950/Personal1950_512kb.mp4",
+      "bytes": 63231166,
+      "attribution": "Personal Hygiene (Part I) (1950), Internet Archive"
+    },
+    {
+      "id": "TimeSave1936",
+      "title": "Time Savers for House Makers",
+      "year": "1936",
+      "era": "1930s",
+      "category": "home-life",
+      "tags": [
+        "kitchen",
+        "household",
+        "appliances"
+      ],
+      "mood": [
+        "brisk",
+        "practical"
+      ],
+      "runtime": ":57",
+      "license": "Public domain (CC PD dedication)",
+      "license_url": "http://creativecommons.org/licenses/publicdomain/",
+      "source": "Internet Archive",
+      "page_url": "https://archive.org/details/TimeSave1936",
+      "download_url": "https://archive.org/download/TimeSave1936/TimeSave1936_512kb.mp4",
+      "bytes": 4186058,
+      "attribution": "Time Savers for House Makers (1936), Internet Archive"
+    }
+  ]
+}

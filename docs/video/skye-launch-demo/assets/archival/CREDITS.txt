@@ -1,0 +1,9 @@
+Archival clips in this folder are trimmed excerpts. All are public domain;
+full license metadata per item lives in skye/studio/stock/index.json.
+
+apollo11-1969.mp4        APOLLO 11 16MM ONBOARD FILM (1969), Internet Archive
+                         https://archive.org/details/Apollo1116mmOnboardFilm
+how-to-go-places-1954.mp4 How to Go Places (1954), Prelinger collection
+                         https://archive.org/details/0625_How_to_Go_Places_00_50_13_00
+spring-fever-1940.mp4    A Case of Spring Fever (1940), Prelinger collection
+                         https://archive.org/details/CaseofSp1940
