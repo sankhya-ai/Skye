@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.ch{position:absolute;left:50%;top:50%;font-family:'Noto',sans-serif;font-weight:700;color:#17181b;font-size:200px;letter-spacing:-6px;will-change:transform,opacity}
+</style></head><body>
+<canvas id="cv"></canvas><div id="stage"></div>
+<script src="fx.js"></script>
+<script>
+const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const ctx=cv.getContext('2d'),gr=grainDiv(.05);
+const word='skye',els=[];
+const m=document.createElement('canvas').getContext('2d');m.font='700 200px Noto';
+let total=0;const widths=[...word].map(c=>{const w=m.measureText(c).width;total+=w;return w});total+=60;
+let x=-total/2;
+[...word].forEach((c,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=c;
+  d.style.marginLeft=(x+widths[i]/2)+'px';d.style.marginTop='-130px';
+  document.getElementById('stage').appendChild(d);els.push(d);x+=widths[i];});
+window.film={duration:2.6,ready:document.fonts.ready,frame(t){
+  ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
+  const cx=W/2+total/2-10,cy=H/2-10;
+  // dot pop + ring pulse
+  const pop=back(seg(t,0,.45));
+  const ring=seg(t,.12,.6);
+  if(ring>0&&ring<1){ctx.strokeStyle='rgba(47,157,255,'+(1-ring)+')';ctx.lineWidth=8*(1-ring)+2;
+    ctx.beginPath();ctx.arc(cx,cy,30+ring*150,0,7);ctx.stroke();}
+  // aperture arcs open then merge
+  const ap=seg(t,.5,1.2), merge=seg(t,1.9,2.4);
+  const dotR=34*pop*(merge>0?1+.15*Math.sin(merge*Math.PI):1);
+  if(ap<1){
+    const open=ease(ap);
+    for(let i=0;i<4;i++){const a=i*Math.PI/2+open*Math.PI/4+t*.3;
+      ctx.strokeStyle='rgba(47,157,255,'+(0.9*pop)+')';ctx.lineWidth=14*pop;
+      ctx.beginPath();ctx.arc(cx,cy,dotR+open*46,a,a+Math.PI*.5*(1-open*.4));ctx.stroke();}
+  }
+  ctx.fillStyle='#2f9dff';ctx.beginPath();ctx.arc(cx,cy,dotR,0,7);ctx.fill();
+  // letters fly in
+  els.forEach((el,i)=>{
+    const p=seg(t,.9+i*.14,1.7+i*.14), q=seg(t,2.2,2.55);
+    if(p<=0){el.style.opacity=0;return;}
+    const e=back(p);
+    const sx=(i-1.5)*620*(1-e), rot=(i%2? -1:1)*40*(1-e);
+    const settle=1+q*0; // letters stay
+    el.style.opacity=String(Math.min(1,p*2));
+    el.style.transform='translate('+sx+'px,'+(120*(1-e))+'px) rotate('+rot+'deg) scale('+(0.5+0.5*e)+')';
+  });
+}};
+</script></body></html>

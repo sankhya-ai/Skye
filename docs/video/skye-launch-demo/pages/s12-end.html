@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+#logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:'Noto',sans-serif;font-weight:700;font-size:150px;letter-spacing:-6px;color:#17181b;display:flex;align-items:center;gap:14px}
+#dot{width:34px;height:34px;border-radius:50%;background:#2f9dff;will-change:transform,box-shadow}
+#tag{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-family:'Noto',sans-serif;font-weight:500;font-size:40px;color:rgba(23,24,27,.72);letter-spacing:-1px;white-space:nowrap}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="logo">skye<span id="dot"></span></div>
+<div id="tag">Hand it a goal. A team of agents ships it.</div>
+<script src="fx.js"></script>
+<script>
+const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const ctx=cv.getContext('2d'),gr=grainDiv(.05);
+window.film={duration:3.0,ready:document.fonts.ready,frame(t){
+  ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
+  // vignette
+  const v=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.95);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(23,24,27,.08)');
+  ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+  const p=back(seg(t,0,.6));
+  const logo=document.getElementById('logo');
+  logo.style.opacity=String(Math.min(1,p*2));
+  logo.style.transform='translate(-50%,-50%) scale('+(0.85+0.15*p)+')';
+  const dot=document.getElementById('dot');
+  const sh=seg(t,.8,1.6);
+  const pulse=1+.12*Math.sin(t*4)*sh;
+  dot.style.transform='scale('+pulse+')';
+  dot.style.boxShadow='0 0 '+(60*sh)+'px rgba(47,157,255,'+(.55*sh)+')';
+  const tag=document.getElementById('tag');
+  const tp=seg(t,1.1,1.9);
+  tag.style.opacity=String(tp);
+  tag.style.transform='translateX(-50%) translateY('+((1-ease(tp))*18)+'px)';
+}};
+</script></body></html>

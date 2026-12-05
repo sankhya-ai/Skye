@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.ch{position:absolute;left:50%;top:50%;font-family:'Noto',sans-serif;font-weight:700;color:#17181b;font-size:170px;letter-spacing:-5px;will-change:transform,opacity}
+</style></head><body>
+<canvas id="cv"></canvas><div id="stage"></div>
+<script src="fx.js"></script>
+<script>
+const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const ctx=cv.getContext('2d'),gr=grainDiv(.05);
+const word='skye',els=[];
+const m=document.createElement('canvas').getContext('2d');m.font='700 170px Noto';
+let total=0;const widths=[...word].map(c=>{const w=m.measureText(c).width;total+=w;return w});total+=56;
+let x=-total/2;
+[...word].forEach((c,i)=>{const d=document.createElement('div');d.className='ch';d.textContent=c;
+  d.style.marginLeft=(x+widths[i]/2)+'px';d.style.marginTop='-112px';
+  document.getElementById('stage').appendChild(d);els.push(d);x+=widths[i];});
+window.film={duration:2.4,ready:document.fonts.ready,frame(t){
+  ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
+  const cx=W/2+total/2-8,cy=H/2-8;
+  const pop=back(seg(t,0,.4));
+  const ring=seg(t,.1,.55);
+  if(ring>0&&ring<1){ctx.strokeStyle='rgba(47,157,255,'+(1-ring)+')';ctx.lineWidth=7*(1-ring)+2;
+    ctx.beginPath();ctx.arc(cx,cy,24+ring*120,0,7);ctx.stroke();}
+  const ap=seg(t,.4,1.0),merge=seg(t,1.6,2.0);
+  const dotR=28*pop*(merge>0?1+.18*Math.sin(merge*Math.PI):1);
+  if(ap<1){const open=ease(ap);
+    for(let i=0;i<4;i++){const a=i*Math.PI/2+open*Math.PI/4+t*.4;
+      ctx.strokeStyle='rgba(47,157,255,'+(0.9*pop)+')';ctx.lineWidth=12*pop;
+      ctx.beginPath();ctx.arc(cx,cy,dotR+open*38,a,a+Math.PI*.5*(1-open*.4));ctx.stroke();}}
+  ctx.fillStyle='#2f9dff';ctx.beginPath();ctx.arc(cx,cy,dotR,0,7);ctx.fill();
+  els.forEach((el,i)=>{
+    const p=seg(t,.7+i*.12,1.4+i*.12);
+    if(p<=0){el.style.opacity=0;return;}
+    const e=back(p);
+    el.style.opacity=String(Math.min(1,p*2));
+    el.style.transform='translate('+((i-1.5)*500*(1-e))+'px,'+(100*(1-e))+'px) rotate('+((i%2?-1:1)*36*(1-e))+'deg) scale('+(0.5+0.5*e)+')';
+  });
+}};
+</script></body></html>

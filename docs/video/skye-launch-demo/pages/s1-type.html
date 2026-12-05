@@ -1,22 +1,44 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-SemiBold.ttf');font-weight:600}
 @font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
 html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
-.p{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:'Noto',sans-serif;font-weight:600;color:#17181b;font-size:76px;letter-spacing:-2px}
+#stage{position:absolute;inset:0}
+.line{position:absolute;left:0;right:0;display:flex;justify-content:center}
+.w{font-family:'Noto',sans-serif;font-weight:700;color:#17181b;font-size:112px;letter-spacing:-4px;white-space:pre;will-change:transform,opacity}
+.acc{color:#2f9dff}
+canvas{position:absolute;inset:0;width:100%;height:100%}
 </style></head><body>
-<div class="p" id="p1">Your agents aren&#8217;t the problem</div>
-<div class="p" id="p2" style="font-size:92px;font-weight:700">The chaos is!</div>
+<div id="stage"></div><canvas id="cv"></canvas>
+<script src="fx.js"></script><script src="mascot.js"></script>
 <script>
-const ease=t=>1-Math.pow(1-t,3);
-function seg(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))}
-function show(el,t,inA,outA){
-  const i=ease(seg(t,inA,inA+.45)), o=outA?1-ease(seg(t,outA,outA+.3)):1;
-  el.style.opacity=String(i*o);
-  el.style.transform='translateY(calc(-50% + '+((1-i)*26-(1-o)*16)+'px))';
-  el.style.filter='blur('+((1-i)*6)+'px)';
+const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const ctx=cv.getContext('2d'), gr=grainDiv(.05);
+const L1=[["Your ",-2],["codebase",-1],[" isn't",0],[" the ",1],["problem.",2,'acc']];
+const L2=[["The ",-1],["busywork",0,'acc'],[" is.",1]];
+function buildLine(words,y){
+  const row=document.createElement('div');row.className='line';row.style.top='calc(50% + '+y+'px)';
+  const els=[];
+  for(const [txt,,cls] of words){
+    const d=document.createElement('div');d.className='w'+(cls?' '+cls:'');
+    d.textContent=txt;row.appendChild(d);els.push(d);
+  }
+  document.getElementById('stage').appendChild(row);return els;
 }
-window.film={duration:5,ready:document.fonts.ready,frame(t){
-  show(document.getElementById('p1'),t,.25,2.15);
-  show(document.getElementById('p2'),t,2.55,0);
+const l1=buildLine(L1,'-210px'), l2=buildLine(L2,'-70px');
+window.film={duration:3.6,ready:document.fonts.ready,frame(t){
+  ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
+  // line1: in 0.35-1.15, hold, out 1.9-2.5
+  l1.forEach((el,i)=>{
+    const p=seg(t,.35+i*.12,1.05+i*.12), q=seg(t,1.9+i*.07,2.5+i*.07);
+    if(q>0)scatterOut(el,q,i*1.3+1);else scatterIn(el,p,i*1.7+1);
+  });
+  // line2: in 2.55-3.4
+  l2.forEach((el,i)=>{
+    const p=seg(t,2.55+i*.14,3.3+i*.14);
+    if(p>0)scatterIn(el,p,i*2.1+7);else el.style.opacity=0;
+  });
+  // Pip peeks from bottom-right
+  const pk=seg(t,2.7,3.5), e=back(pk);
+  if(pk>0)Pip.draw(ctx,{x:W*.78,y:H*.94+90*(1-e),s:190,expr:'curious',tilt:-.12,alpha:pk});
 }};
 </script></body></html>

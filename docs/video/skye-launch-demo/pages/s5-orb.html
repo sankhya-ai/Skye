@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+svg#arcs{position:absolute;inset:0;width:100%;height:100%}
+#mark{position:absolute;left:64px;bottom:56px;font-family:'Noto',sans-serif;font-weight:700;font-size:40px;color:#17181b;letter-spacing:-2px;display:flex;align-items:center;gap:10px}
+#mark i{width:16px;height:16px;border-radius:50%;background:#2f9dff;display:inline-block}
+#tag{position:absolute;right:96px;top:50%;transform:translateY(-50%);font-family:'Noto',sans-serif;font-weight:500;font-size:44px;color:#17181b;line-height:1.28;letter-spacing:-1px;white-space:pre}
+#tag b{font-weight:700;color:#2f9dff}
+#stage{position:absolute;inset:0;will-change:transform}
+</style></head><body>
+<div id="stage">
+<canvas id="gl"></canvas>
+<svg id="arcs" viewBox="0 0 1920 1080">
+  <ellipse id="e1" cx="820" cy="520" rx="600" ry="190" fill="none" stroke="#17181b" stroke-opacity=".3" stroke-width="2.5" transform="rotate(-16 820 520)" stroke-dasharray="3000" stroke-dashoffset="3000"/>
+  <ellipse id="e2" cx="820" cy="520" rx="480" ry="310" fill="none" stroke="#17181b" stroke-opacity=".2" stroke-width="1.5" transform="rotate(24 820 520)" stroke-dasharray="3000" stroke-dashoffset="3000"/>
+  <circle id="sat" r="9" fill="#2f9dff"/>
+</svg>
+<canvas id="pip"></canvas>
+<div id="mark">skye<i></i></div>
+<div id="tag"></div>
+</div>
+<script src="fx.js"></script><script src="mascot.js"></script>
+<script>
+const W=1920,H=1080;
+const cv=document.getElementById('gl');cv.width=W;cv.height=H;
+const pcv=document.getElementById('pip');pcv.width=W;pcv.height=H;
+const pctx=pcv.getContext('2d');
+const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:true});
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;uniform vec2 R;uniform float T;uniform float Drop;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);
+  uv.x+=0.06*sin(T*.18); // slow camera drift
+  vec3 cream=vec3(.965,.965,.957);
+  vec3 c=vec3(-.14,.02+.05*sin(T*.8),0.);
+  float breathe=1.+.03*sin(T*1.6);
+  float r=.34*breathe;
+  float drop=(1.-Drop)*1.6;
+  c.y+=drop;
+  vec3 ro=vec3(0.,0.,2.1);
+  vec3 rd=normalize(vec3(uv,-2.1));
+  vec3 col=cream;
+  vec3 oc=ro-c;float b=dot(oc,rd);float h=b*b-(dot(oc,oc)-r*r);
+  float hit=0.;
+  if(h>0.){h=sqrt(h);float t=-b-h;
+    if(t>0.){hit=1.;
+      vec3 p=ro+rd*t;vec3 n=normalize(p-c);
+      vec3 L=normalize(vec3(.55*cos(T*.3)+.4,.8,.55*sin(T*.3)+.5));
+      float dif=clamp(dot(n,L),0.,1.);
+      float fres=pow(1.-clamp(dot(n,-rd),0.,1.),2.6);
+      float spec=pow(clamp(dot(reflect(-L,n),-rd),0.,1.),60.);
+      vec3 deep=vec3(.03,.10,.24);
+      vec3 mid=vec3(.10,.38,.75);
+      vec3 glow=vec3(.45,.75,1.);
+      vec3 base=mix(deep,mid,dif);
+      base=mix(base,glow,pow(dif,3.)*.9);
+      base+=fres*vec3(.55,.8,1.)*1.1;
+      base+=spec*vec3(1.)*1.2;
+      // band of environment reflection
+      float env=smoothstep(.45,.0,abs(n.y+.2))*vec3(.75,.87,1.).x;
+      base=mix(base,vec3(.75,.87,1.),env*.12);
+      col=base;
+    }}
+  // soft floor shadow
+  float sh=smoothstep(.42,.1,length((uv-vec2(-.14,-.40-drop))*vec2(1.,2.6)))*.16*(1.-drop*.4);
+  col=mix(col,col*.86,sh);
+  col+=vec3(hash(gl_FragCoord.xy+T)*.012-.006);
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uD=gl.getUniformLocation(pr,'Drop');
+const TAG1='Hand it a goal.',TAG2='A team of agents ships it.';
+window.film={duration:5.9,ready:document.fonts.ready,frame(t){
+  const intro=ease(seg(t,0,.7));
+  // sphere drop-in with squash at ~0.55
+  const dropP=ease(seg(t,0,.55));
+  gl.uniform2f(uR,W,H);gl.uniform1f(uT,t);gl.uniform1f(uD,dropP);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  // orbit rings draw in
+  const d1=seg(t,.8,1.8), d2=seg(t,1.1,2.1);
+  document.getElementById('e1').style.strokeDashoffset=String(3000*(1-d1));
+  document.getElementById('e2').style.strokeDashoffset=String(3000*(1-d2));
+  const th=t*.85+1, rx=600, ry=190, tilt=-16*Math.PI/180;
+  const ex=rx*Math.cos(th), ey=ry*Math.sin(th);
+  const sx=820+ex*Math.cos(tilt)-ey*Math.sin(tilt), sy=520+ex*Math.sin(tilt)+ey*Math.cos(tilt);
+  const sat=document.getElementById('sat');sat.setAttribute('cx',sx.toFixed(1));sat.setAttribute('cy',sy.toFixed(1));
+  sat.style.opacity=d1;
+  // Pip rides the sphere top with landing squash
+  pctx.clearRect(0,0,W,H);
+  const land=t<.7? (t<.55? -800*(1-dropP) : Math.sin((t-.55)/.15*Math.PI)*24) : Math.sin(t*2.2)*10;
+  const sq=t>.5&&t<.75? 1+.3*Math.sin(seg(t,.55,.75)*Math.PI) : 1+.04*Math.sin(t*2.2);
+  if(intro>0)Pip.draw(pctx,{x:820,y:255+land,s:150,expr:t>2.5?'happy':'wow',sq:sq,tilt:Math.sin(t*1.3)*.05,alpha:intro,arm:t>3?.6:0});
+  // typed tagline
+  const tag=document.getElementById('tag');
+  const n1=Math.floor(seg(t,1.6,2.9)*TAG1.length), n2=Math.floor(seg(t,3.0,4.5)*TAG2.length);
+  tag.innerHTML=(n1?TAG1.slice(0,n1):'')+(n2?'\n<b>'+TAG2.slice(0,n2)+'</b>':'')+((t>1.6&&t<4.6)?'▍':'');
+  tag.style.opacity=1;
+  document.getElementById('mark').style.opacity=ease(seg(t,1.2,1.9));
+  // camera push
+  document.getElementById('stage').style.transform='scale('+(1+.04*easeIO(seg(t,0,5.9)))+')';
+}};
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1020}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#stage{position:absolute;inset:0;will-change:transform}
+#bar{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:980px;background:rgba(255,255,255,.96);border-radius:999px;padding:26px 34px;display:flex;align-items:center;gap:18px;box-shadow:0 30px 80px rgba(4,8,20,.45),0 0 0 1px rgba(255,255,255,.25) inset;font-family:'Noto',sans-serif}
+#bar .dot{width:26px;height:26px;border-radius:50%;background:#2f9dff;flex:none}
+#txt{font-weight:500;font-size:34px;color:#17181b;flex:1;white-space:pre;overflow:hidden}
+#txt .ph{color:rgba(23,24,27,.45)}
+#send{width:56px;height:56px;border-radius:50%;background:#17181b;flex:none;display:flex;align-items:center;justify-content:center}
+#send svg{width:26px;height:26px;stroke:#fff;stroke-width:3;fill:none}
+#chips{position:absolute;left:50%;top:calc(46% + 86px);transform:translateX(-50%);display:flex;gap:16px;font-family:'Noto',sans-serif}
+.chip{padding:14px 26px;border-radius:999px;border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:500;font-size:26px;background:rgba(255,255,255,.08)}
+#cursor{position:absolute;left:0;top:0;width:44px;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(4,8,20,.5));opacity:0;z-index:20}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="stage">
+<div id="bar"><span class="dot"></span><span id="txt"><span class="ph">Ask skye to build…</span></span><span id="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div>
+<div id="chips"><span class="chip">Web app</span><span class="chip">API</span><span class="chip">Mobile app</span><span class="chip">Landing page</span></div>
+<canvas id="pip"></canvas>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#fff" stroke="#17181b" stroke-width="1.6"/></svg>
+</div>
+<script src="fx.js"></script><script src="mascot.js"></script>
+<script>
+const W=1920,H=1080;
+const bg=document.getElementById('bg');bg.width=W;bg.height=H;const bctx=bg.getContext('2d');
+const pcv=document.getElementById('pip');pcv.width=W;pcv.height=H;const pctx=pcv.getContext('2d');
+const gr=grainDiv(.09);
+const PROMPT='Ship a referral program with credits';
+const txt=document.getElementById('txt'),cur=document.getElementById('cursor'),bar=document.getElementById('bar');
+// cursor waypoints: enter -> pill -> type wait -> send
+function curPos(t){
+  const P=[[0,W*.75,H*.95],[0.5,W*.5,H*.5],[1.0,W*.47,H*.46],[3.9,W*.47,H*.46],[4.25,W*.72,H*.445],[4.5,W*.72,H*.445]];
+  if(t<=0)return P[0].slice(1);
+  for(let i=1;i<P.length;i++){if(t<=P[i][0]){const a=P[i-1],b=P[i];const u=easeIO((t-a[0])/(b[0]-a[0]));return[lerp(a[1],b[1],u),lerp(a[2],b[2],u)];}}
+  return P[P.length-1].slice(1);
+}
+window.film={duration:5.0,ready:document.fonts.ready,frame(t){
+  blobs(bctx,W,H,t,[['rgba(47,157,255,.85)',1100,0.9,0],['rgba(122,167,255,.65)',900,0.7,2.1],['rgba(23,24,60,.9)',1000,0.5,4.2],['rgba(9,13,28,.9)',800,0.6,5.5]],'#0a1020');
+  grain(gr,Math.floor(t*30));
+  // camera push 1.04 -> 1.14
+  document.getElementById('stage').style.transform='scale('+(1.04+.1*easeIO(seg(t,0,5)))+')';
+  // typing
+  const tp=seg(t,1.0,3.4), n=Math.floor(tp*PROMPT.length);
+  if(n<=0)txt.innerHTML='<span class="ph">Ask skye to build…</span>';
+  else txt.textContent=PROMPT.slice(0,n)+(t<3.5&&Math.floor(t*8)%2===0?'▍':'');
+  // cursor
+  const[x,y]=curPos(t);
+  cur.style.opacity=t>0&&t<4.6?1:0;
+  const click=(t>.98&&t<1.1)||(t>4.24&&t<4.4);
+  cur.style.transform='translate('+x+'px,'+y+'px) scale('+(click?.8:1)+')';
+  bar.style.transform='translate(-50%,-50%) scale('+(click?1.015:1)+')';
+  // send flash
+  document.getElementById('send').style.background=t>4.3?'#2f9dff':'#17181b';
+  // chips drift out after send
+  const co=seg(t,4.4,4.9);
+  document.getElementById('chips').style.opacity=String(1-co);
+  document.getElementById('chips').style.transform='translateX(-50%) translateY('+(co*40)+'px)';
+  // Pip on the bar
+  pctx.clearRect(0,0,W,H);
+  const react=t>4.3? 'wow' : (t>1.0?'curious':'happy');
+  const jump=t>4.35? Pip.hop(Math.min(1,(t-4.35)*2)) : {dy:0,sq:1};
+  Pip.draw(pctx,{x:W*.735,y:H*.46-132+jump.dy*60,s:92,expr:react,sq:jump.sq,tilt:-.06});
+}};
+</script></body></html>

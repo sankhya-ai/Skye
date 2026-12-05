@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4;background-image:radial-gradient(rgba(23,24,27,.14) 2px,transparent 2.4px);background-size:44px 44px}
+#pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#17181b;border-radius:999px;padding:26px 44px;display:flex;align-items:center;gap:20px;box-shadow:0 24px 60px rgba(23,24,27,.25)}
+#spin{width:34px;height:34px;position:relative;flex:none}
+#spin i{position:absolute;inset:0;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#2f9dff}
+#lt{color:#f6f6f4;font-family:'Noto',sans-serif;font-weight:500;font-size:36px;white-space:pre}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+</style></head><body>
+<div id="pill"><span id="spin"><i></i></span><span id="lt"></span></div>
+<script src="fx.js"></script>
+<script>
+const MSG='Assembling your team';
+const lt=document.getElementById('lt'),pill=document.getElementById('pill'),spin=document.getElementById('spin');
+window.film={duration:1.8,ready:document.fonts.ready,frame(t){
+  const p=back(seg(t,0,.4));
+  pill.style.transform='translate(-50%,-50%) scale('+(0.7+0.3*p)+')';
+  pill.style.opacity=String(Math.min(1,p*2));
+  const n=Math.floor(seg(t,.3,1.3)*MSG.length);
+  lt.textContent=MSG.slice(0,n)+(t>.3?'.'.repeat(1+Math.floor((t*2.5)%3)):'');
+  spin.firstElementChild.style.transform='rotate('+(t*540)+'deg)';
+  const o=seg(t,1.55,1.8);
+  pill.style.opacity=String(1-o);
+}};
+</script></body></html>

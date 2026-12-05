@@ -9,22 +9,30 @@ const root=here;
 let value={stage:{w:1920,h:1080},tracks:[{clips:[]}]};
 const before=filmHtml(value);
 const page=(id,src,at,dur)=>({op:'insert',clip:{id,src,at,time:[0,dur]},track:0});
+const DUO='filter:grayscale(1) sepia(1) hue-rotate(185deg) saturate(2.6) contrast(1.06) brightness(1.04);';
 const ops=[
-  page('s1','pages/s1-type.html',0,5.0),
-  page('s2','pages/s2-type.html',5.0,2.2),
-  page('s3','pages/s3-orb.html',7.2,6.4),
-  page('s4','pages/s4-ui.html',13.6,6.0),
-  page('s5','pages/s5-loading.html',19.6,1.8),
-  page('mbg','pages/montage-bg.html',21.4,3.3),
-  page('logo','pages/s6-logo.html',24.7,4.7),
-  // videos one track above the pages
-  {op:'insert',clip:{id:'a1',src:'assets/archival/apollo11-1969.mp4',at:21.4,time:[0,1.1],volume:0},track:{insert:0}},
-  {op:'insert',clip:{id:'a2',src:'assets/archival/how-to-go-places-1954.mp4',at:22.5,time:[0,1.1],volume:0},track:0},
-  {op:'insert',clip:{id:'a3',src:'assets/archival/spring-fever-1940.mp4',at:23.6,time:[0,1.1],volume:0},track:0},
-  // captions on the top track
-  {op:'insert',clip:{id:'cap',src:'pages/montage-cap.html',at:21.4,time:[0,3.3]},track:{insert:0}},
-  // audio on the bottom track
-  {op:'insert',clip:{id:'bed',src:'assets/audio/music-bed.m4a',at:0,time:[0,29.4],volume:1,overrides:[{fade:[0.2,1.8]}]},track:{insert:3}},
+  page('s1','pages/s1-type.html',0,3.6),
+  page('s2','pages/s2-build.html',3.6,2.4),
+  page('s3','pages/s3-drop.html',6.0,1.1),
+  page('s4','pages/s4-seed.html',7.1,2.6),
+  page('s5','pages/s5-orb.html',9.7,5.9),
+  page('s6','pages/s6-ui.html',15.6,5.0),
+  page('s7','pages/s7-load.html',20.6,1.8),
+  page('s8','pages/s8-serif.html',22.4,3.2),
+  page('pA','pages/pip-terminal.html',25.6,0.6),
+  page('pB','pages/pip-rocket.html',26.75,0.6),
+  page('pC','pages/pip-moon.html',27.9,0.6),
+  page('pD','pages/pip-dj.html',29.05,0.45),
+  page('pT','pages/pip-tumble.html',29.5,0.5),
+  page('s10','pages/s10-lineup.html',30.0,2.6),
+  page('s11','pages/s11-logo.html',32.6,2.4),
+  page('s12','pages/s12-end.html',35.0,3.0),
+  // archival intercuts (duotone-graded), one track above the pages
+  {op:'insert',clip:{id:'a1',src:'assets/archival/apollo11-1969.mp4',at:26.2,time:[0,0.55],volume:0,style:DUO},track:{insert:0}},
+  {op:'insert',clip:{id:'a2',src:'assets/archival/how-to-go-places-1954.mp4',at:27.35,time:[0,0.55],volume:0,style:DUO},track:0},
+  {op:'insert',clip:{id:'a3',src:'assets/archival/spring-fever-1940.mp4',at:28.5,time:[0,0.55],volume:0,style:DUO},track:0},
+  // sound on the bottom track
+  {op:'insert',clip:{id:'mix',src:'assets/audio/sfx-mix.m4a',at:0,time:[0,38.0],volume:1},track:{insert:3}},
 ];
 const after=applyOps(value,ops);
 fs.writeFileSync(root+'/film.html',filmHtml(after,before));

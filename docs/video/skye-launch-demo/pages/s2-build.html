@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+.w{position:absolute;left:50%;top:50%;font-family:'Noto',sans-serif;font-weight:700;color:#17181b;font-size:104px;letter-spacing:-3px;white-space:pre;will-change:transform,opacity}
+.acc{color:#2f9dff}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+</style></head><body>
+<div id="stage"></div><canvas id="cv"></canvas>
+<script src="fx.js"></script><script src="mascot.js"></script>
+<script>
+const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const ctx=cv.getContext('2d'),gr=grainDiv(.05);
+const L1=["All ","it ","needs ","is"],L2="a whole team.";
+const l1=L1.map((txt,i)=>{const d=document.createElement('div');d.className='w';d.textContent=txt;
+  d.style.marginLeft=(-430+i*220)+'px';d.style.marginTop='-120px';document.getElementById('stage').appendChild(d);return d;});
+const l2=document.createElement('div');l2.className='w';l2.style.marginTop='10px';l2.style.fontSize='128px';
+document.getElementById('stage').appendChild(l2);
+window.film={duration:2.4,ready:document.fonts.ready,frame(t){
+  ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
+  l1.forEach((el,i)=>{const p=seg(t,i*.16,.32+i*.16);scatterIn(el,p,i*1.9+3,.5)});
+  // typed second line
+  const tp=seg(t,.75,1.85), n=Math.floor(tp*L2.length);
+  const done=L2.slice(0,n), cur=n<L2.length?'|':'';
+  l2.innerHTML='';
+  const plain=done.replace(/team\.$/,'');const hasTeam=done.includes('team');
+  l2.append(document.createTextNode(hasTeam?done.slice(0,done.indexOf('team')):done));
+  if(hasTeam){const s=document.createElement('span');s.className='acc';s.textContent=done.slice(done.indexOf('team'));l2.append(s);}
+  if(cur){const c=document.createElement('span');c.textContent=cur;c.style.color='#2f9dff';l2.append(c);}
+  const mw=l2.offsetWidth;l2.style.marginLeft=(-mw/2)+'px';
+  l2.style.opacity=tp>0?1:0;
+  // Pip excited hop at the end
+  const hp=seg(t,1.9,2.4);
+  if(hp>0){const h=Pip.hop(Math.min(1,hp*1.6));Pip.draw(ctx,{x:W*.5,y:H*.8+h.dy*120,s:150,expr:'wow',sq:h.sq,alpha:seg(t,1.85,2.05),arm:hp>.5?.8:0});}
+}};
+</script></body></html>

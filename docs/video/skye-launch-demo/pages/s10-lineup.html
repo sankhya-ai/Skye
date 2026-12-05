@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.card{position:absolute;border-radius:28px;box-shadow:0 30px 60px rgba(23,24,27,.22);will-change:transform,opacity}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div class="card" id="c1" style="width:280px;height:280px;background:linear-gradient(135deg,#2f9dff,#7aa7ff)"></div>
+<div class="card" id="c2" style="width:420px;height:150px;background:#17181b"></div>
+<div class="card" id="c3" style="width:240px;height:320px;background:repeating-linear-gradient(45deg,#2f9dff 0 18px,#f6f6f4 18px 36px)"></div>
+<script src="fx.js"></script><script src="mascot.js"></script>
+<script>
+const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const ctx=cv.getContext('2d'),gr=grainDiv(.05);
+// sticker inner marks
+const c1=document.getElementById('c1'),c2=document.getElementById('c2'),c3=document.getElementById('c3');
+c1.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:90px;height:90px;border-radius:50%;background:#f6f6f4"></div></div>';
+c2.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f6f6f4;font-family:Noto,sans-serif;font-weight:700;font-size:84px;letter-spacing:-4px">skye<span style="color:#2f9dff">.</span></div>';
+c3.innerHTML='<div style="position:absolute;left:16px;bottom:14px;font-family:Noto,sans-serif;font-weight:700;font-size:22px;color:#17181b">hand it a goal</div>';
+const spots=[[W*.3,H*.36,-.14],[W*.52,H*.30,.08],[W*.71,H*.40,-.06]];
+window.film={duration:2.6,ready:document.fonts.ready,frame(t){
+  ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
+  // phase 1: four Pips bounce in (0-1.1)
+  const styles=[{},{fill:'#fff',outline:'#17181b'},{fill:'#2f9dff'},{fill:'#0a1020'}];
+  const exprs=['happy','curious','wow','determined'];
+  for(let i=0;i<4;i++){
+    const p=seg(t,i*.16,.5+i*.16);
+    if(p<=0)continue;
+    const h=Pip.hop(Math.min(1,p*1.4));
+    const out=seg(t,1.15,1.5);
+    Pip.draw(ctx,{x:W*.26+i*W*.16,y:H*.62+h.dy*70-out*300,s:150,expr:exprs[i],sq:h.sq,alpha:1-out,...styles[i]});
+  }
+  // rolling Pip bumps across (1.1-1.6)
+  const rp=seg(t,1.05,1.6);
+  if(rp>0&&rp<1){Pip.draw(ctx,{x:lerp(W*.2,W*.8,easeIO(rp)),y:H*.72,s:110,tilt:rp*6,expr:'happy'});}
+  // phase 2: sticker collage toss-in (1.5-2.6)
+  const cards=[c1,c2,c3];
+  cards.forEach((el,i)=>{
+    const p=seg(t,1.5+i*.22,2.05+i*.22);
+    const el2=el.style;
+    if(p<=0){el2.opacity=0;return;}
+    const e=back(p);
+    const [sx,sy,sr]=spots[i];
+    const wob=Math.sin((t-1.5-i*.22)*6)*4*(1-Math.min(1,p));
+    el2.opacity=String(Math.min(1,p*2.5));
+    el2.left=(sx-el.offsetWidth/2)+'px';el2.top=(sy-el.offsetHeight/2)+'px';
+    el2.transform='translateY('+((1-e)*300)+'px) rotate('+((sr*57)+(1-e)*30+wob)+'deg) scale('+(0.6+0.4*e)+')';
+  });
+}};
+</script></body></html>
