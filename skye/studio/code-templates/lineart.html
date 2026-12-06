@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'NotoS';src:url('../assets/skye-code/noto-fonts/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+#cap{position:absolute;left:8%;bottom:12%;font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:clamp(28px,6vw,72px);color:#17181b;letter-spacing:-1px;opacity:0}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<div id="cap">draw the line.</div>
+<script src="../assets/skye-code/line-art-figures/ink.js"></script>
+<script>
+/* Line-art figures: stick actors with solved gaits, springs and ink texture.
+   Ink.limb walks a chain, Ink.gait('walk'|'run') solves legs, Ink.spring/pendulum
+   add follow-through. Draw deterministically from t — no animation loop. */
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'shot');
+const scene=Ink.el('g',{filter},svg);
+const GROUND=820;
+Ink.pen(scene,3).setAttribute('d',`M60 ${GROUND} L1860 ${GROUND}`);
+const legA=Ink.limb(scene,4.6),legB=Ink.limb(scene,4.6),shoeA=Ink.blot(scene),shoeB=Ink.blot(scene);
+const body=Ink.shape(scene),arm=Ink.limb(scene,3.6),head=Ink.el('ellipse',{rx:16,ry:20,fill:Ink.PAPER,stroke:'currentColor','stroke-width':5.4},scene);
+const scarf=Ink.paint(scene,'#b3412d',4);
+const walk=Ink.gait({kind:'walk',period:0.9,stride:30});
+const tail=Ink.spring(30,4);
+const cap=document.getElementById('cap');
+let last=0,phase=0;
+window.film={duration:2,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-last));last=t;
+  phase+=dt/walk.period;
+  const x=380+walk.speed*4*t, s=4;
+  const p=walk.pose(phase,1);
+  const px=u=>x+s*(u-40), py=u=>GROUND+s*(u-120);
+  [legA,legB].forEach((lg,i)=>{const fo=p.feet[i];lg.draw([[px(p.hip[0]),py(p.hip[1])],[px(fo.knee[0]),py(fo.knee[1])],[px(fo.ankle[0]),py(fo.ankle[1])]],[0.25,0.45]);});
+  Ink.shoe(shoeA,[px(p.feet[0].ankle[0]),py(p.feet[0].ankle[1])],p.feet[0].pitch);
+  Ink.shoe(shoeB,[px(p.feet[1].ankle[0]),py(p.feet[1].ankle[1])],p.feet[1].pitch);
+  body.setAttribute('d',`M${px(40)} ${py(72+p.bob)} Q${px(38)} ${py(58)} ${px(41)} ${py(41+p.bob)} L${px(45)} ${py(41+p.bob)} Q${px(43)} ${py(60)} ${px(40)} ${py(72+p.bob)}Z`);
+  head.setAttribute('cx',px(42.6));head.setAttribute('cy',py(33.4+p.bob));
+  arm.draw([[px(41),py(45+p.bob)],[px(52),py(58+p.bob)],[px(47),py(70+p.bob)]],[0.3,0.6]);
+  const flow=tail.step(-10+Math.sin(t*9)*0.8,dt||1/30);
+  scarf.setAttribute('d',`M${px(40)} ${py(38+p.bob)} Q${px(36+flow*0.4)} ${py(42)} ${px(38+flow)} ${py(50+flow*0.2)} L${px(41+flow*0.9)} ${py(51+flow*0.2)} Q${px(39)} ${py(44)} ${px(43)} ${py(40+p.bob)}Z`);
+  const cp=Math.max(0,Math.min(1,(t-0.6)/0.5));
+  cap.style.opacity=String(cp);
+  cap.style.transform='translateY('+((1-cp)*16)+'px)';
+}};window.film.frame(0);
+</script></body></html>

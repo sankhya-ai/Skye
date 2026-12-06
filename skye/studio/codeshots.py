@@ -5,7 +5,7 @@ import shutil
 from ..media.model import MediaError
 
 HERE=Path(__file__).parent
-TEMPLATES={'cutrush':'Cut Rush','cutbeat':'Cut Beat','orbit':'3D Orbit','kinetic':'Kinetic type','liquid':'Liquid Aurora · WebGL','morph':'Particle Type · Three.js','chrome':'Liquid Chrome · Paper WebGL'}
+TEMPLATES={'cutrush':'Cut Rush','cutbeat':'Cut Beat','orbit':'3D Orbit','kinetic':'Kinetic type','liquid':'Liquid Aurora · WebGL','morph':'Particle Type · Three.js','chrome':'Liquid Chrome · Paper WebGL','lineart':'Line-art figures · ink'}
 
 def validate_code(code):
     if not isinstance(code,str) or not 1<=len(code.encode())<=55000:
@@ -17,7 +17,7 @@ def validate_code(code):
 
 def template(root,kind,duration):
     if kind not in TEMPLATES:raise MediaError('Choose a code-shot template')
-    libraries={'orbit':['three-0.187.0'],'morph':['three-0.187.0','morph-hero'],'liquid':['liquid-aurora'],'chrome':['paper-shaders']}.get(kind,[])
+    libraries={'orbit':['three-0.187.0'],'morph':['three-0.187.0','morph-hero'],'liquid':['liquid-aurora'],'chrome':['paper-shaders'],'lineart':['line-art-figures','noto-fonts']}.get(kind,[])
     for library in libraries:
         source=HERE/'code-assets'/library
         target=Path(root)/'assets/skye-code'/library

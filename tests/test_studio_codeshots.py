@@ -15,7 +15,7 @@ class Studio:
         helper=Path(__file__).parents[1]/'skye/studio/check.mjs'
         self.film=json.loads(subprocess.check_output(['node',str(helper)],input=json.dumps({'film':self.film,'ops':result['ops']}).encode()))
 
-@pytest.mark.parametrize('name',['orbit','kinetic','liquid','morph','chrome','cutbeat','cutrush'])
+@pytest.mark.parametrize('name',['orbit','kinetic','liquid','morph','chrome','cutbeat','cutrush','lineart'])
 def test_code_shot_insert_edit_versions_and_native_undo_model(tmp_path,name):
     studio=Studio(tmp_path)
     result=plan_change(tmp_path,studio,'demo',{'base':'r1','action':'insert','index':0,'kind':'code','template':name,'duration':2})
@@ -23,6 +23,7 @@ def test_code_shot_insert_edit_versions_and_native_undo_model(tmp_path,name):
     assert shot['code'];original=read_code(studio,'demo',shot['id'])['code']
     assert 'window.film' in original
     if name=='orbit':assert (tmp_path/'assets/skye-code/three-0.187.0/three.module.js').exists()
+    if name=='lineart':assert (tmp_path/'assets/skye-code/line-art-figures/ink.js').exists() and (tmp_path/'assets/skye-code/noto-fonts/NotoSerif-Italic.ttf').exists()
     before=copy.deepcopy(studio.film)
     replacement=original.replace('</body>','<!-- edited --></body>')
     studio.apply(plan_change(tmp_path,studio,'demo',{'base':'r1','action':'code','clip':shot['id'],'code':replacement}))

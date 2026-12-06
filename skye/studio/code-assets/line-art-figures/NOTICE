@@ -1,0 +1,3 @@
+ink.js is an MIT-licensed port of the line-art-animation figure library
+(https://github.com/JDhruv14/line-art-animation), adapted to a single ES5-compatible
+script exposing window.Ink. Original license in LICENSE.

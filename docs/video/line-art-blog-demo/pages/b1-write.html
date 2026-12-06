@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'NotoS';src:url('../assets/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
+@font-face{font-family:'NotoB';src:url('../assets/NotoSans-Bold.ttf');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+#title{position:absolute;left:130px;top:260px;width:820px;font-family:'NotoB',sans-serif;font-weight:700;font-size:92px;line-height:1.04;letter-spacing:-3px;color:#17181b}
+#title .w{display:inline-block;margin-right:26px;opacity:0}
+#kicker{position:absolute;left:134px;top:190px;font-family:'NotoS',serif;font-style:italic;font-size:38px;color:rgba(23,24,27,.55);opacity:0}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<div id="kicker">a field note, week 34</div>
+<div id="title"></div>
+<script src="../assets/fx.js"></script><script src="../assets/ink.js"></script><script src="../assets/scribe.js"></script>
+<script>
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'b1');
+const scene=Ink.el('g',{filter},svg);
+Ink.pen(scene,3).setAttribute('d','M0 905 L1920 905');
+const scribe=Scribe.makeScribe(scene);
+const gr=grainDiv(.06);
+const WORDS=['Ship','the','boring','version','first.'];
+const title=document.getElementById('title');
+WORDS.forEach((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w;title.appendChild(s);});
+const spans=title.querySelectorAll('.w');
+let last=0;
+window.film={duration:4.5,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-last));last=t;
+  grain(gr,Math.floor(t*30));
+  // close staging: the writer fills the right third
+  scribe.draw(t,{x:1210,y:906,scale:4.4,lean:8,wind:1.2,scribble:t>0.5?1:0.15,
+    progress:Math.max(0,Math.min(1,(t-0.6)/3.4)),gust:seg(t,2.6,2.9)*(1-seg(t,3.4,3.9)),dt:dt||1/30});
+  // words land as he writes them
+  spans.forEach((sp,i)=>{
+    const p=seg(t,0.75+i*0.5,1.15+i*0.5);
+    if(p>0)scatterIn(sp,p,i*2.3+3);else sp.style.opacity=0;
+  });
+  const kp=seg(t,0.15,0.55);
+  document.getElementById('kicker').style.opacity=String(kp);
+}};
+</script></body></html>

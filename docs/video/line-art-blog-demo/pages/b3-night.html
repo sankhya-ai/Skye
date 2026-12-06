@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'NotoS';src:url('../assets/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
+html,body{margin:0;height:100%;overflow:hidden;background:#12172a}
+svg{position:absolute;inset:0;width:100%;height:100%;color:#e8e6df}
+svg .pp{fill:#12172a}
+#line{position:absolute;left:130px;top:300px;width:860px;font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:66px;line-height:1.25;letter-spacing:-1px;color:#e8e6df}
+#line .w{display:inline-block;margin-right:22px;opacity:0}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<div id="line"></div>
+<script src="../assets/fx.js"></script><script src="../assets/ink.js"></script><script src="../assets/scribe.js"></script>
+<script>
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'b3');
+const scene=Ink.el('g',{filter},svg);
+Ink.pen(scene,3).setAttribute('d','M0 905 L1920 905');
+// the lamp over the desk
+const lampG=Ink.el('g',{},scene);
+Ink.pen(lampG,3).setAttribute('d','M1560 905 L1560 420 M1560 420 L1400 470');
+Ink.shape(lampG,3).setAttribute('d','M1340 470 L1460 470 L1430 540 L1370 540Z');
+const glow=Ink.el('path',{fill:'rgba(255,196,110,.13)',stroke:'none'},scene);
+const bulb=Ink.el('circle',{cx:1400,cy:552,r:9,fill:'rgba(255,210,130,.9)',stroke:'none'},scene);
+const scribe=Scribe.makeScribe(scene,'#d99a4e');
+const gr=grainDiv(.08);
+const WORDS=['Boring','isn\u2019t','the','opposite','of','ambitious.'];
+const line=document.getElementById('line');
+WORDS.forEach(w=>{const s=document.createElement('span');s.className='w';s.textContent=w;line.appendChild(s);});
+const spans=line.querySelectorAll('.w');
+let last=0;
+window.film={duration:4,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-last));last=t;
+  grain(gr,Math.floor(t*30));
+  const flicker=0.9+0.1*Math.sin(t*13)*Math.sin(t*7.3);
+  glow.setAttribute('opacity',String(lerp(0,1,seg(t,0.2,0.7))*flicker));
+  glow.setAttribute('d','M1370 540 L1430 540 L1620 905 L1180 905Z');
+  bulb.setAttribute('opacity',String(flicker));
+  scribe.draw(t,{x:1210,y:906,scale:4.4,lean:9,wind:0.6,scribble:0.85,progress:0.8,dt:dt||1/30});
+  spans.forEach((sp,i)=>{
+    const p=seg(t,0.8+i*0.42,1.2+i*0.42);
+    if(p>0)scatterIn(sp,p,i*1.9+11);else sp.style.opacity=0;
+  });
+}};
+</script></body></html>

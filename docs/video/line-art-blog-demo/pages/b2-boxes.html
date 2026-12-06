@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'NotoS';src:url('../assets/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
+@font-face{font-family:'NotoB';src:url('../assets/NotoSans-Bold.ttf');font-weight:700}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+.cap{position:absolute;left:110px;top:130px;font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:64px;color:#17181b;letter-spacing:-1px;opacity:0}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<div class="cap" id="cap1">Two weeks in, it&rsquo;s a platform.</div>
+<div class="cap" id="cap2">One screen. One happy path.</div>
+<script src="../assets/fx.js"></script><script src="../assets/ink.js"></script><script src="../assets/scribe.js"></script>
+<script>
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'b2');
+const scene=Ink.el('g',{filter},svg);
+const G=830;
+Ink.pen(scene,3).setAttribute('d',`M40 ${G} L1880 ${G} M40 ${G+10} L1880 ${G+10}`);
+// big box "v1 platform" and small box "one screen"
+const big=Ink.shape(scene,3.2), bigL=Ink.el('text',{'text-anchor':'middle','font-family':"'NotoB',sans-serif",'font-size':44,fill:'rgba(23,24,27,.6)'},scene);
+bigL.textContent='v1 platform';
+const small=Ink.shape(scene,3.2), smallL=Ink.el('text',{'text-anchor':'middle','font-family':"'NotoB',sans-serif",'font-size':34,fill:'rgba(23,24,27,.6)'},scene);
+smallL.textContent='one screen';
+// a pusher: simple standing figure from ink.js pieces
+const pg=Ink.el('g',{},scene);
+const pLegA=Ink.limb(pg,4.6),pLegB=Ink.limb(pg,4.6),pShoeA=Ink.blot(pg),pShoeB=Ink.blot(pg);
+const pBody=Ink.shape(pg),pArmA=Ink.limb(pg,3.6),pArmB=Ink.limb(pg,3.6),pHead=Ink.el('ellipse',{rx:3.6,ry:4.6,fill:Ink.PAPER,stroke:'currentColor','stroke-width':1.35},pg);
+const pScarf=Ink.paint(pg,'#b3412d',1.1);
+const f=Ink.f;
+const walk=Ink.gait({kind:'walk',period:0.8,stride:24});
+const s1=Ink.spring(26,3.2);
+const gr=grainDiv(.06);
+let last=0,phase=0;
+const BX0=520,SX0=1300; // big box left, small box start
+function pusher(t,x,lean,push,dt){
+  phase+=dt/walk.period*(push?0.55:0);
+  const p=walk.pose(phase,push?0.5:0);
+  pg.setAttribute('transform',`translate(${x} ${G}) scale(3.9) translate(-40 -120) rotate(${lean} 40 118)`);
+  pLegA.draw([p.hip,p.feet[0].knee,p.feet[0].ankle],[0.25,0.45]);
+  pLegB.draw([p.hip,p.feet[1].knee,p.feet[1].ankle],[0.25,0.45]);
+  Ink.shoe(pShoeA,p.feet[0].ankle,p.feet[0].pitch);Ink.shoe(pShoeB,p.feet[1].ankle,p.feet[1].pitch);
+  const sh=[41,41+p.bob];
+  pBody.setAttribute('d',`M${f(40)} 72 Q38 58 ${f(sh[0]-2.6)} ${f(sh[1])} L${f(sh[0]+4)} ${f(sh[1])} Q43 60 42.5 72Z`);
+  pHead.setAttribute('cx',f(42.6));pHead.setAttribute('cy',f(33.4+p.bob));
+  // both arms forward against the box
+  pArmA.draw([[sh[0]-1,sh[1]+2],[52,52],[60,58]],[0.3,0.5]);
+  pArmB.draw([[sh[0]+1.6,sh[1]+2.4],[53,55],[60,62]],[0.3,0.5]);
+  const f1=s1.step(-9+Math.sin(t*6.2)*1.4,dt);
+  pScarf.setAttribute('d',`M${f(38.4)} ${f(39.8+p.bob)} Q${f(38.4+f1*0.5)} ${f(44)} ${f(38.4+f1)} ${f(49+f1*0.12)} L${f(38.4+f1+2.4)} ${f(50.4+f1*0.12)} Q${f(39+f1*0.5)} ${f(45.4)} ${f(42.4)} ${f(42+p.bob)}Z`);
+}
+window.film={duration:4.5,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-last));last=t;
+  grain(gr,Math.floor(t*30));
+  // beat 1 (0-2.1): heave at the big box; it shudders and barely moves
+  const heave=seg(t,0.3,0.6)*(1-seg(t,1.9,2.2));
+  const strain=Math.sin(t*22)*seg(t,0.6,0.9)*(1-seg(t,1.8,2.1));
+  const bigX=BX0+6*ease(seg(t,0.6,2.0));
+  const bx=bigX+strain*2.2;
+  big.setAttribute('transform',`rotate(${strain*0.6} ${bx+150} ${G})`);
+  big.setAttribute('d',`M${f(bx)} ${G} L${f(bx+300)} ${G} L${f(bx+300)} ${G-260} L${f(bx)} ${G-260}Z`);
+  bigL.setAttribute('x',bigX+150);bigL.setAttribute('y',G-120);
+  // beat 2 (2.2-4.5): nudge the small box; it springs away
+  const fly=ease(seg(t,2.9,4.1));
+  const sxx=SX0+1250*fly*fly;
+  small.setAttribute('d',`M${f(sxx)} ${G} L${f(sxx+120)} ${G} L${f(sxx+120)} ${G-104} L${f(sxx)} ${G-104}Z`);
+  small.setAttribute('transform',`rotate(${fly*18} ${sxx+60} ${G})`);
+  smallL.setAttribute('x',sxx+60);smallL.setAttribute('y',G-46);
+  smallL.setAttribute('opacity',String(1-seg(t,3.6,4.1)));
+  // pusher: at the big box, then hops to the small box and flicks it
+  let px,lean,push;
+  if(t<2.2){px=BX0-150;lean=13*heave+4;push=heave>0.4;}
+  else{const hop=ease(seg(t,2.2,2.55));px=lerp(BX0-150,SX0-175,hop);lean=6+8*Math.sin(hop*Math.PI);push=false;}
+  if(t>2.55){px=SX0-175;lean=lerp(6,16,seg(t,2.7,2.9))*(1-seg(t,3.0,3.35))+5*seg(t,3.0,3.35);}
+  pusher(t,px,lean,push,dt||1/30);
+  document.getElementById('cap1').style.opacity=String(seg(t,0.4,0.8)*(1-seg(t,2.0,2.3)));
+  document.getElementById('cap2').style.opacity=String(seg(t,2.5,2.9));
+}};
+</script></body></html>
