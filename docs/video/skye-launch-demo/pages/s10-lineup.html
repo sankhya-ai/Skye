@@ -1,50 +1,45 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
 html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
-canvas{position:absolute;inset:0;width:100%;height:100%}
-.card{position:absolute;border-radius:28px;box-shadow:0 30px 60px rgba(23,24,27,.22);will-change:transform,opacity}
+svg,canvas{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
 </style></head><body>
-<canvas id="cv"></canvas>
-<div class="card" id="c1" style="width:280px;height:280px;background:linear-gradient(135deg,#2f9dff,#7aa7ff)"></div>
-<div class="card" id="c2" style="width:420px;height:150px;background:#17181b"></div>
-<div class="card" id="c3" style="width:240px;height:320px;background:repeating-linear-gradient(45deg,#2f9dff 0 18px,#f6f6f4 18px 36px)"></div>
-<script src="fx.js"></script><script src="mascot.js"></script>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="fx.js"></script><script src="ink.js"></script><script src="cast.js"></script><script src="mascot.js"></script>
 <script>
-const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
-const ctx=cv.getContext('2d'),gr=grainDiv(.05);
-// sticker inner marks
-const c1=document.getElementById('c1'),c2=document.getElementById('c2'),c3=document.getElementById('c3');
-c1.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:90px;height:90px;border-radius:50%;background:#f6f6f4"></div></div>';
-c2.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f6f6f4;font-family:Noto,sans-serif;font-weight:700;font-size:84px;letter-spacing:-4px">skye<span style="color:#2f9dff">.</span></div>';
-c3.innerHTML='<div style="position:absolute;left:16px;bottom:14px;font-family:Noto,sans-serif;font-weight:700;font-size:22px;color:#17181b">hand it a goal</div>';
-const spots=[[W*.3,H*.36,-.14],[W*.52,H*.30,.08],[W*.71,H*.40,-.06]];
-window.film={duration:2.6,ready:document.fonts.ready,frame(t){
-  ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
-  // phase 1: four Pips bounce in (0-1.1)
-  const styles=[{},{fill:'#fff',outline:'#17181b'},{fill:'#2f9dff'},{fill:'#0a1020'}];
+const W=1920,H=1080,GROUND=820,SC=3.1;
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'s10');
+const scene=Ink.el('g',{filter},svg);
+Ink.pen(scene,2.8).setAttribute('d',`M120 ${GROUND} L1800 ${GROUND} M120 ${GROUND+10} L1800 ${GROUND+10}`);
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const gr=grainDiv(.06);
+function mkChar(make){const w=Ink.el('g',{},scene);return{w,c:make(w)};}
+const runner=mkChar(Cast.makeRunner),scout=mkChar(Cast.makeScout),chip=mkChar(Cast.makeChip),lens=mkChar(Cast.makeLens);
+const XS=[430,790,1150,1500];
+let lastT=0;
+window.film={duration:2.5,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-lastT));lastT=t;
+  grain(gr,Math.floor(t*30));
+  const beat=t*3.4;
+  const enter=i=>back(seg(t,i*0.14,0.5+i*0.14));
+  const bounce=i=>-Math.abs(Math.sin(beat+i*1.1))*13;
+  // Runner: scarf flutters, ticket spins slowly
+  runner.w.setAttribute('transform',`translate(${XS[0]} ${GROUND+bounce(0)}) scale(${enter(0)})`);
+  runner.c.draw(t,{x:0,y:0,dir:1,scale:SC,kind:'walk',phase:0.55,go:0,lean:4+3*Math.sin(t*2.4),armN:66,armF:-18,ticket:1,ticketTilt:Math.sin(t*2)*14,wind:1,dt:dt||1/30});
+  // Scout: map opens and closes
+  scout.w.setAttribute('transform',`translate(${XS[1]} ${GROUND+bounce(1)}) scale(${enter(1)})`);
+  scout.c.draw(t,{x:0,y:0,dir:1,scale:SC,kind:'walk',phase:0.6,go:0,lean:3+3*Math.sin(t*2.4+1),armN:78,armF:-20,map:0.5+0.5*Math.sin(t*1.9),dt:dt||1/30});
+  // Chip: hammer pumps
+  chip.w.setAttribute('transform',`translate(${XS[2]} ${GROUND+bounce(2)}) scale(${enter(2)})`);
+  chip.c.draw(t,{x:0,y:0,dir:1,scale:SC,kind:'walk',phase:0.1,go:0,lean:2+3*Math.sin(t*2.4+2),armN:96+22*Math.sin(t*3.4),armF:-34,hammerTilt:Math.sin(t*3.4)*18,dt:dt||1/30});
+  // Lens: magnifier up, stamp flashes on the beat
+  lens.w.setAttribute('transform',`translate(${XS[3]} ${GROUND+bounce(3)}) scale(${enter(3)})`);
+  lens.c.draw(t,{x:0,y:0,dir:1,scale:SC,kind:'walk',phase:0.3,go:0,lean:-2+3*Math.sin(t*2.4+3),armN:92,armF:-60, mag:1,stamp:0.5+0.5*Math.sin(t*3.4+1.5),stampTilt:-20,dt:dt||1/30});
+  // Pip bounces between them
+  ctx.clearRect(0,0,W,H);
+  const h=Pip.hop((t*1.7)%1);
   const exprs=['happy','curious','wow','determined'];
-  for(let i=0;i<4;i++){
-    const p=seg(t,i*.16,.5+i*.16);
-    if(p<=0)continue;
-    const h=Pip.hop(Math.min(1,p*1.4));
-    const out=seg(t,1.15,1.5);
-    Pip.draw(ctx,{x:W*.26+i*W*.16,y:H*.62+h.dy*70-out*300,s:150,expr:exprs[i],sq:h.sq,alpha:1-out,...styles[i]});
-  }
-  // rolling Pip bumps across (1.1-1.6)
-  const rp=seg(t,1.05,1.6);
-  if(rp>0&&rp<1){Pip.draw(ctx,{x:lerp(W*.2,W*.8,easeIO(rp)),y:H*.72,s:110,tilt:rp*6,expr:'happy'});}
-  // phase 2: sticker collage toss-in (1.5-2.6)
-  const cards=[c1,c2,c3];
-  cards.forEach((el,i)=>{
-    const p=seg(t,1.5+i*.22,2.05+i*.22);
-    const el2=el.style;
-    if(p<=0){el2.opacity=0;return;}
-    const e=back(p);
-    const [sx,sy,sr]=spots[i];
-    const wob=Math.sin((t-1.5-i*.22)*6)*4*(1-Math.min(1,p));
-    el2.opacity=String(Math.min(1,p*2.5));
-    el2.left=(sx-el.offsetWidth/2)+'px';el2.top=(sy-el.offsetHeight/2)+'px';
-    el2.transform='translateY('+((1-e)*300)+'px) rotate('+((sr*57)+(1-e)*30+wob)+'deg) scale('+(0.6+0.4*e)+')';
-  });
+  Pip.draw(ctx,{x:1700,y:GROUND-80+h.dy*60,s:120,expr:exprs[Math.floor(t*1.7)%4],sq:h.sq,arm:0.6,tilt:Math.sin(t*3)*0.08,alpha:seg(t,0.55,0.9)});
 }};
 </script></body></html>

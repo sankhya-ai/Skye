@@ -13,8 +13,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 <script>
 const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
 const ctx=cv.getContext('2d'), gr=grainDiv(.05);
-const L1=[["Your",-2],["codebase",-1],["isn't",0],["the",1],["problem.",2,'acc']];
-const L2=[["The",-1],["busywork",0,'acc'],["is.",1]];
+const L1=[["One",-2],["agent",-1],["types",0],["fast.",1,'acc']];
+const L2=[["Real",-1],["work",0],["is",1],["a",2],["relay.",3,'acc']];
 function buildLine(words,y){
   const row=document.createElement('div');row.className='line';row.style.top='50%';row.style.transform='translateY('+y+'px)';
   const els=[];
@@ -34,7 +34,7 @@ window.film={duration:3.6,ready:document.fonts.ready,frame(t){
   });
   // line2: in 2.55-3.4
   l2.forEach((el,i)=>{
-    const p=seg(t,2.55+i*.14,3.3+i*.14);
+    const p=seg(t,2.4+i*.11,2.98+i*.11);
     if(p>0)scatterIn(el,p,i*2.1+7);else el.style.opacity=0;
   });
   // Pip peeks from bottom-right

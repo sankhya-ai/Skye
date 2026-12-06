@@ -5,16 +5,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
 #logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:'Noto',sans-serif;font-weight:700;font-size:150px;letter-spacing:-6px;color:#17181b;display:flex;align-items:center;gap:14px}
 #dot{width:34px;height:34px;border-radius:50%;background:#2f9dff;will-change:transform,box-shadow}
 #tag{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-family:'Noto',sans-serif;font-weight:500;font-size:40px;color:rgba(23,24,27,.72);letter-spacing:-1px;white-space:nowrap}
+#tag2{position:absolute;left:50%;top:67%;transform:translateX(-50%);font-family:'Noto',sans-serif;font-weight:500;font-size:30px;color:rgba(23,24,27,.5);letter-spacing:-.5px;white-space:nowrap}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="logo">skye<span id="dot"></span></div>
-<div id="tag">Hand it a goal. A team of agents ships it.</div>
-<script src="fx.js"></script>
+<div id="tag">An engineering team of coding agents, on your machine.</div>
+<div id="tag2">Free and open source &middot; github.com/sankhya-ai/Skye</div>
+<script src="fx.js"></script><script src="mascot.js"></script>
 <script>
 const W=1920,H=1080,cv=document.getElementById('cv');cv.width=W;cv.height=H;
 const ctx=cv.getContext('2d'),gr=grainDiv(.05);
-window.film={duration:3.0,ready:document.fonts.ready,frame(t){
+window.film={duration:2.6,ready:document.fonts.ready,frame(t){
   ctx.clearRect(0,0,W,H);grain(gr,Math.floor(t*30));
   // vignette
   const v=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.95);
@@ -30,8 +32,14 @@ window.film={duration:3.0,ready:document.fonts.ready,frame(t){
   dot.style.transform='scale('+pulse+')';
   dot.style.boxShadow='0 0 '+(60*sh)+'px rgba(47,157,255,'+(.55*sh)+')';
   const tag=document.getElementById('tag');
-  const tp=seg(t,1.1,1.9);
+  const tp=seg(t,1.0,1.7);
   tag.style.opacity=String(tp);
   tag.style.transform='translateX(-50%) translateY('+((1-ease(tp))*18)+'px)';
+  const tag2=document.getElementById('tag2');
+  const tq=seg(t,1.35,2.0);
+  tag2.style.opacity=String(tq);
+  // Pip rolls in and waves
+  const pk=seg(t,0.5,1.1);
+  if(pk>0)Pip.draw(ctx,{x:W*.8,y:H*.84+120*(1-back(pk)),s:150,expr:'happy',arm:0.55+0.45*Math.sin(t*5.2),tilt:.06});
 }};
 </script></body></html>

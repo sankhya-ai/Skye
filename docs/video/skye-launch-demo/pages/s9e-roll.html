@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<script src="fx.js"></script><script src="ink.js"></script><script src="cast.js"></script>
+<script>
+const GROUND=820,SC=3.4;
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'s9e');
+const scene=Ink.el('g',{filter},svg);
+const SP=3.2;
+Ink.pen(scene,SP*0.9).setAttribute('d',`M40 ${GROUND} L1880 ${GROUND} M40 ${GROUND+10} L1880 ${GROUND+10}`);
+const wrap=Ink.el('g',{},scene);
+const runner=Cast.makeRunner(wrap);
+const dust=Ink.pen(scene,SP*0.7);dust.setAttribute('opacity',.5);
+const streaks=Ink.pen(scene,SP*0.6);streaks.setAttribute('opacity',.35);
+const gr=grainDiv(.07);
+let lastT=0,phase=0.2;
+const X0=420,X1=1460;
+window.film={duration:0.7,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-lastT));lastT=t;
+  grain(gr,Math.floor(t*30));
+  phase+=dt*3.4;
+  const u=ease(seg(t,0.05,0.6));
+  const x=lerp(X0,X1,u);
+  const roll=u*360;
+  // squash at the ends, stretch mid-roll
+  const sq=1+0.14*Math.sin(u*Math.PI*2)-0.1*(1-Math.sin(u*Math.PI));
+  const cy=GROUND-170;
+  wrap.setAttribute('transform',`translate(${x.toFixed(1)} ${cy}) rotate(${roll.toFixed(1)}) scale(${(2-sq).toFixed(3)} ${sq.toFixed(3)}) translate(${(-x).toFixed(1)} ${(-cy).toFixed(1)})`);
+  runner.draw(t,{x:x,y:GROUND,dir:1,scale:SC,kind:'run',phase:phase,go:1,lean:0,wind:1,dt:dt||1/30});
+  // motion streaks + dust puffs at the ends
+  streaks.setAttribute('d',Array.from({length:3},(_,i)=>`M${x-320-i*70} ${GROUND-120-i*60} l150 0`).join(' '));
+  streaks.setAttribute('opacity',(0.4*Math.sin(u*Math.PI)).toFixed(2));
+  const puff=Math.max(1-seg(t,0.05,0.3),seg(t,0.55,0.68));
+  dust.setAttribute('opacity',(puff*0.6).toFixed(2));
+  dust.setAttribute('d',`M${x-40} ${GROUND-8} q-30 -26 -64 -20 M${x-30} ${GROUND-6} q-18 -34 -46 -44`);
+}};
+</script></body></html>

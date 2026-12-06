@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<script src="fx.js"></script><script src="ink.js"></script><script src="cast.js"></script>
+<script>
+const GROUND=850,SC=3.0;
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'s9c');
+const scene=Ink.el('g',{filter},svg);
+const SP=3.2;
+const LX=1330,LTOP=GROUND-560;
+// sea
+Ink.pen(scene,SP*0.9).setAttribute('d',`M40 ${GROUND} L1880 ${GROUND}`);
+Ink.pen(scene,SP*0.5).setAttribute('d',Array.from({length:9},(_,i)=>`M${i*220+80} ${GROUND-26-(i%2)*14} q40 -16 80 0`).join(' '));
+// tower
+Ink.shape(scene,SP*0.9).setAttribute('d',`M${LX-92} ${GROUND} L${LX-52} ${LTOP} L${LX+52} ${LTOP} L${LX+92} ${GROUND}Z`);
+Ink.pen(scene,SP*0.55).setAttribute('d',`M${LX-78} ${GROUND-150} L${LX+78} ${GROUND-150} M${LX-64} ${GROUND-310} L${LX+64} ${GROUND-310} M${LX-56} ${GROUND-450} L${LX+56} ${GROUND-450}`);
+// lamp room
+Ink.shape(scene,SP*0.9).setAttribute('d',`M${LX-58} ${LTOP} L${LX-58} ${LTOP-92} L${LX+58} ${LTOP-92} L${LX+58} ${LTOP}Z`);
+Ink.pen(scene,SP*0.7).setAttribute('d',`M${LX-66} ${LTOP-92} L${LX+66} ${LTOP-92} M${LX-40} ${LTOP-92} L${LX} ${LTOP-130} L${LX+40} ${LTOP-92}`);
+// sweeping beam
+const beam=Ink.el('path',{fill:'rgba(47,157,255,.16)',stroke:'none'},scene);
+const beamCore=Ink.pen(scene,SP*0.5);beamCore.setAttribute('stroke','rgba(47,157,255,.5)');
+const lens=Cast.makeLens(scene);
+const gr=grainDiv(.07);
+let lastT=0;
+window.film={duration:0.7,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-lastT));lastT=t;
+  grain(gr,Math.floor(t*30));
+  const u=seg(t,0.05,0.62);
+  const a=lerp(-148,-58,ease(u))*Math.PI/180;   // sweep across the sky
+  const bx=LX,by=LTOP-46,r=1150;
+  const x1=bx+Math.cos(a-0.055)*r,y1=by+Math.sin(a-0.055)*r,x2=bx+Math.cos(a+0.055)*r,y2=by+Math.sin(a+0.055)*r;
+  beam.setAttribute('d',`M${bx} ${by} L${x1.toFixed(0)} ${y1.toFixed(0)} L${x2.toFixed(0)} ${y2.toFixed(0)}Z`);
+  beamCore.setAttribute('d',`M${bx} ${by} L${(bx+Math.cos(a)*r).toFixed(0)} ${(by+Math.sin(a)*r).toFixed(0)}`);
+  lens.draw(t,{x:LX-420,y:GROUND,dir:1,scale:SC,kind:'walk',phase:0.35,go:0,lean:-8,
+    armN:96,armF:-30,mag:1,magTilt:8,dt:dt||1/30});
+}};
+</script></body></html>
