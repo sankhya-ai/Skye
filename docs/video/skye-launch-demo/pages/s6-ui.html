@@ -1,10 +1,11 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Bold.ttf');font-weight:700}
 @font-face{font-family:'Noto';src:url('../assets/fonts/NotoSans-Medium.ttf');font-weight:500}
+@font-face{font-family:'NotoS';src:url('../assets/fonts/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a1020}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 #stage{position:absolute;inset:0;will-change:transform}
-#bar{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:980px;background:rgba(255,255,255,.96);border-radius:999px;padding:26px 34px;display:flex;align-items:center;gap:18px;box-shadow:0 30px 80px rgba(4,8,20,.45),0 0 0 1px rgba(255,255,255,.25) inset;font-family:'Noto',sans-serif}
+#bar{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:980px;background:rgba(255,255,255,.96);border-radius:999px;padding:26px 34px;display:flex;align-items:center;gap:18px;box-shadow:0 30px 80px rgba(4,8,20,.45),0 0 0 1px rgba(255,255,255,.25) inset;font-family:'Noto',sans-serif;will-change:transform}
 #bar .dot{width:26px;height:26px;border-radius:50%;background:#2f9dff;flex:none}
 #txt{font-weight:500;font-size:34px;color:#17181b;flex:1;white-space:pre;overflow:hidden}
 #txt .ph{color:rgba(23,24,27,.45)}
@@ -12,12 +13,33 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 #send svg{width:26px;height:26px;stroke:#fff;stroke-width:3;fill:none}
 #chips{position:absolute;left:50%;top:calc(46% + 86px);transform:translateX(-50%);display:flex;gap:16px;font-family:'Noto',sans-serif}
 .chip{padding:14px 26px;border-radius:999px;border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:500;font-size:26px;background:rgba(255,255,255,.08)}
+.card{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:760px;background:rgba(255,255,255,.97);border-radius:26px;padding:34px 40px;box-shadow:0 40px 90px rgba(4,8,20,.5);font-family:'Noto',sans-serif;opacity:0;will-change:transform,opacity}
+.card .ttl{font-weight:700;font-size:32px;color:#17181b;display:flex;align-items:center;gap:14px}
+.card .ttl .dot{width:22px;height:22px;border-radius:50%;background:#2f9dff;flex:none}
+.card .sub{font-weight:500;font-size:25px;color:rgba(23,24,27,.55);margin-top:10px}
+.card .row{display:flex;gap:16px;margin-top:26px}
+.btn{padding:16px 30px;border-radius:14px;font-weight:700;font-size:26px}
+.btn.yes{background:#17181b;color:#fff}
+.btn.no{border:2px solid rgba(23,24,27,.25);color:rgba(23,24,27,.7)}
+.btn.bring{background:#2f9dff;color:#fff}
+#sayso{position:absolute;left:110px;top:110px;font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:58px;color:#fff;letter-spacing:-1px;opacity:0}
 #cursor{position:absolute;left:0;top:0;width:44px;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(4,8,20,.5));opacity:0;z-index:20}
 </style></head><body>
 <canvas id="bg"></canvas>
 <div id="stage">
 <div id="bar"><span class="dot"></span><span id="txt"><span class="ph">Ask skye to build…</span></span><span id="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div>
 <div id="chips"><span class="chip">Web app</span><span class="chip">API</span><span class="chip">Mobile app</span><span class="chip">Landing page</span></div>
+<div class="card" id="appr">
+  <div class="ttl"><span class="dot"></span><span id="apprTtl">Runner wants to run: npm install</span></div>
+  <div class="sub">Outside policy. It waits for your OK.</div>
+  <div class="row"><span class="btn yes" id="btnYes">Approve</span><span class="btn no">Deny</span></div>
+</div>
+<div class="card" id="result">
+  <div class="ttl"><span class="dot"></span>Referral program is ready</div>
+  <div class="sub">Branch skye/referral-program &middot; preview running</div>
+  <div class="row"><span class="btn bring">Bring into my project</span></div>
+</div>
+<div id="sayso">You keep the say-so.</div>
 <canvas id="pip"></canvas>
 <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#fff" stroke="#17181b" stroke-width="1.6"/></svg>
 </div>
@@ -29,38 +51,52 @@ const pcv=document.getElementById('pip');pcv.width=W;pcv.height=H;const pctx=pcv
 const gr=grainDiv(.09);
 const PROMPT='Ship a referral program with credits';
 const txt=document.getElementById('txt'),cur=document.getElementById('cursor'),bar=document.getElementById('bar');
-// cursor waypoints: enter -> pill -> type wait -> send
+const appr=document.getElementById('appr'),result=document.getElementById('result'),sayso=document.getElementById('sayso');
 function curPos(t){
-  const P=[[0,W*.75,H*.95],[0.5,W*.5,H*.5],[1.0,W*.47,H*.46],[3.9,W*.47,H*.46],[4.25,W*.72,H*.445],[4.5,W*.72,H*.445]];
+  const P=[[0,W*.75,H*.95],[0.5,W*.5,H*.5],[0.75,W*.47,H*.46],[2.6,W*.47,H*.46],[2.95,W*.72,H*.445],[3.3,W*.72,H*.445],[4.05,W*.435,H*.585],[4.4,W*.435,H*.585]];
   if(t<=0)return P[0].slice(1);
   for(let i=1;i<P.length;i++){if(t<=P[i][0]){const a=P[i-1],b=P[i];const u=easeIO((t-a[0])/(b[0]-a[0]));return[lerp(a[1],b[1],u),lerp(a[2],b[2],u)];}}
   return P[P.length-1].slice(1);
 }
-window.film={duration:5.0,ready:document.fonts.ready,frame(t){
+window.film={duration:5.5,ready:document.fonts.ready,frame(t){
   blobs(bctx,W,H,t,[['rgba(47,157,255,.85)',1100,0.9,0],['rgba(122,167,255,.65)',900,0.7,2.1],['rgba(23,24,60,.9)',1000,0.5,4.2],['rgba(9,13,28,.9)',800,0.6,5.5]],'#0a1020');
   grain(gr,Math.floor(t*30));
-  // camera push 1.04 -> 1.14
-  document.getElementById('stage').style.transform='scale('+(1.04+.1*easeIO(seg(t,0,5)))+')';
+  document.getElementById('stage').style.transform='scale('+(1.04+.1*easeIO(seg(t,0,5.5)))+')';
   // typing
-  const tp=seg(t,1.0,3.4), n=Math.floor(tp*PROMPT.length);
+  const tp=seg(t,0.8,2.4), n=Math.floor(tp*PROMPT.length);
   if(n<=0)txt.innerHTML='<span class="ph">Ask skye to build…</span>';
-  else txt.textContent=PROMPT.slice(0,n)+(t<3.5&&Math.floor(t*8)%2===0?'▍':'');
-  // cursor
+  else txt.textContent=PROMPT.slice(0,n)+(t<2.5&&Math.floor(t*8)%2===0?'▍':'');
+  // cursor + clicks
   const[x,y]=curPos(t);
   cur.style.opacity=t>0&&t<4.6?1:0;
-  const click=(t>.98&&t<1.1)||(t>4.24&&t<4.4);
+  const click=(t>0.72&&t<0.84)||(t>2.95&&t<3.1)||(t>4.12&&t<4.28);
   cur.style.transform='translate('+x+'px,'+y+'px) scale('+(click?.8:1)+')';
-  bar.style.transform='translate(-50%,-50%) scale('+(click?1.015:1)+')';
-  // send flash
-  document.getElementById('send').style.background=t>4.3?'#2f9dff':'#17181b';
-  // chips drift out after send
-  const co=seg(t,4.4,4.9);
+  // bar: flash send, then park up-left
+  document.getElementById('send').style.background=t>3.0?'#2f9dff':'#17181b';
+  const park=easeIO(seg(t,3.2,3.6));
+  bar.style.transform='translate(-50%,-50%) translateY('+(-H*.26*park)+'px) scale('+(1-0.22*park)+')';
+  const co=seg(t,3.1,3.5);
   document.getElementById('chips').style.opacity=String(1-co);
   document.getElementById('chips').style.transform='translateX(-50%) translateY('+(co*40)+'px)';
+  // approval card: in 3.35, approved flash 4.15, out 4.5-4.75
+  const ai=seg(t,3.35,3.75), ao=seg(t,4.5,4.75);
+  appr.style.opacity=String(ai*(1-ao));
+  appr.style.transform='translate(-50%,-50%) translateY('+((1-back(ai))*60+ao*40)+'px) scale('+(0.92+0.08*back(ai))+')';
+  const ok=seg(t,4.15,4.35);
+  document.getElementById('btnYes').style.background=ok>0?'#2e7d4f':'#17181b';
+  document.getElementById('btnYes').textContent=ok>0?'Approved ✓':'Approve';
+  // result panel
+  const ri=seg(t,4.7,5.05);
+  result.style.opacity=String(ri);
+  result.style.transform='translate(-50%,-50%) translateY('+((1-back(ri))*60)+'px) scale('+(0.92+0.08*back(ri))+')';
+  // the line
+  const sp=seg(t,4.85,5.25);
+  sayso.style.opacity=String(sp);
+  sayso.style.transform='translateY('+((1-ease(sp))*16)+'px)';
   // Pip on the bar
   pctx.clearRect(0,0,W,H);
-  const react=t>4.3? 'wow' : (t>1.0?'curious':'happy');
-  const jump=t>4.35? Pip.hop(Math.min(1,(t-4.35)*2)) : {dy:0,sq:1};
-  Pip.draw(pctx,{x:W*.735,y:H*.46-132+jump.dy*60,s:92,expr:react,sq:jump.sq,tilt:-.06});
+  const react=t>4.15?'happy':(t>3.35?'wow':(t>0.8?'curious':'happy'));
+  const jump=t>4.2? Pip.hop(Math.min(1,(t-4.2)*2)) : {dy:0,sq:1};
+  Pip.draw(pctx,{x:W*.735,y:H*.46-132-H*.26*park+jump.dy*60,s:92*(1-0.22*park),expr:react,sq:jump.sq,tilt:-.06});
 }};
 </script></body></html>

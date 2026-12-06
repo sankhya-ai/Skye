@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<script src="fx.js"></script><script src="ink.js"></script><script src="cast.js"></script>
+<script>
+const GROUND=830,SC=3.6;
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'s9b');
+const scene=Ink.el('g',{filter},svg);
+const SP=3.2;
+Ink.pen(scene,SP*0.9).setAttribute('d',`M40 ${GROUND} L1880 ${GROUND}`);
+// workbench with a little gear on it
+const BX=1120,BY=GROUND-236;
+Ink.pen(scene,SP*0.9).setAttribute('d',`M${BX-170} ${BY} L${BX+170} ${BY} M${BX-140} ${BY} L${BX-150} ${GROUND} M${BX+140} ${BY} L${BX+150} ${GROUND}`);
+Ink.pen(scene,SP*0.55).setAttribute('d',`M${BX-30} ${BY-26} a26 26 0 1 0 0.1 0 M${BX-30} ${BY-40} l0 -12 M${BX-30} ${BY-12} l0 10 M${BX-58} ${BY-26} l-12 0 M${BX-2} ${BY-26} l10 0`);
+// sparks
+const sparkG=Ink.el('g',{},scene);
+const chip=Cast.makeChip(scene);
+const gr=grainDiv(.07);
+let lastT=0;
+const HITS=[0.16,0.46];
+window.film={duration:0.7,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-lastT));lastT=t;
+  grain(gr,Math.floor(t*30));
+  // hammer swing: snap down at each HIT
+  let swing=0;
+  HITS.forEach(h=>{swing=Math.max(swing,ease(seg(t,h-0.13,h))*(1-seg(t,h,h+0.12)));});
+  const armD=lerp(118,26,swing);
+  chip.draw(t,{x:BX-330,y:GROUND,dir:1,scale:SC,kind:'walk',phase:0.2,go:0,lean:lerp(-4,10,swing),
+    armN:armD,armF:-26,hammerTilt:lerp(14,-52,swing),dt:dt||1/30});
+  // spark bursts
+  let d='',op=0;
+  HITS.forEach(h=>{const u=seg(t,h,h+0.22);
+    if(u>0){op=Math.max(op,1-u);
+      for(let i=0;i<7;i++){const a=-Math.PI*0.85+i*0.28,r=26+u*120*(0.7+0.3*Math.sin(i*7));
+        d+=`M${BX-30} ${BY-40} L${(BX-30+Math.cos(a)*r).toFixed(1)} ${(BY-40+Math.sin(a)*r).toFixed(1)} `;}}});
+  sparkG.setAttribute('opacity',op.toFixed(2));
+  sparkG.innerHTML='';
+  if(d){const p=Ink.pen(sparkG,SP*0.6);p.setAttribute('d',d);p.setAttribute('stroke','#c98a2d');}
+}};
+</script></body></html>

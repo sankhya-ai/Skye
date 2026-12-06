@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<script src="fx.js"></script><script src="ink.js"></script><script src="cast.js"></script>
+<script>
+const GROUND=820,SC=3.4;
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'s9a');
+const scene=Ink.el('g',{filter},svg);
+const SP=3.2;
+// hill
+Ink.shape(scene,SP*0.8).setAttribute('d',`M-20 ${GROUND+260} L-20 ${GROUND} Q560 ${GROUND-190} 1120 ${GROUND-90} T1940 ${GROUND-40} L1940 ${GROUND+260}Z`);
+// flag pole + flag (scene space so the plant can shake it)
+const poleG=Ink.el('g',{},scene);
+const pole=Ink.pen(poleG,SP*0.9),flag=Ink.paint(poleG,'#3f5a9a',SP*0.7);
+const scout=Cast.makeScout(scene);
+const gr=grainDiv(.07);
+let lastT=0;
+const HX=940,HY=GROUND-128;  // hill top where the flag lands
+window.film={duration:0.7,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-lastT));lastT=t;
+  grain(gr,Math.floor(t*30));
+  // plant at 0.18: pole drops from raised to ground with a shake
+  const plant=ease(seg(t,0.06,0.2));
+  const shake=Math.sin(t*70)*4*(1-seg(t,0.2,0.45));
+  const px=HX+shake, topY=HY-420+plant*420, baseY=HY+6;
+  poleG.setAttribute('transform','translate(0 0)');
+  pole.setAttribute('d',`M${px} ${baseY} L${px-14*(1-plant)} ${topY}`);
+  // flag unfurls after the plant
+  const fu=seg(t,0.22,0.5);
+  const fw=150*fu, wave=Math.sin(t*14)*10;
+  flag.setAttribute('opacity',fu>0?1:0);
+  flag.setAttribute('d',fu>0?`M${px-14*(1-plant)} ${topY+6} Q${px+fw*0.5} ${topY+18+wave} ${px+fw} ${topY+10+wave*0.6} L${px+fw*0.86} ${topY+64+wave*0.4} Q${px+fw*0.4} ${topY+52} ${px-14*(1-plant)} ${topY+58}Z`:'M0 0');
+  // Scout: heave up then slam down
+  const raise=1-plant, armD=lerp(-96,-30,plant)+Math.sin(t*2)*2;
+  scout.draw(t,{x:HX-96,y:HY+4,dir:1,scale:SC,kind:'walk',phase:0.5,go:0,lean:lerp(-6,8,plant),
+    armF:armD,armN:armD-8,map:0,dt:dt||1/30});
+}};
+</script></body></html>
