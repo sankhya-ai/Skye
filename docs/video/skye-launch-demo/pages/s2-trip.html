@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'NotoS';src:url('../assets/fonts/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+#cap{position:absolute;right:130px;top:310px;width:620px;text-align:center;font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:64px;color:#17181b;letter-spacing:-1px;opacity:0;will-change:transform,opacity}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<div id="cap">Handoffs are where goals go to die.</div>
+<script src="fx.js"></script><script src="ink.js"></script><script src="cast.js"></script>
+<script>
+const W=1920,H=1080,GROUND=840,SCALE=4.2;
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'s2');
+const scene=Ink.el('g',{filter},svg);
+const SP=3.2;
+// street: ground lines, paving ticks, two grass tufts
+Ink.pen(scene,SP*0.9).setAttribute('d',`M0 ${GROUND} L${W} ${GROUND} M0 ${GROUND+12} L${W} ${GROUND+12}`);
+Ink.pen(scene,SP*0.5).setAttribute('d',Array.from({length:22},(_,i)=>`M${i*92+30} ${GROUND} l0 12`).join(' '));
+Ink.pen(scene,SP*0.55).setAttribute('d',`M1500 ${GROUND} q4 -26 -2 -34 M1512 ${GROUND} q8 -22 18 -30 M320 ${GROUND} q-6 -24 -16 -30 M332 ${GROUND} q2 -26 12 -36`);
+// the rock, labelled "context"
+Ink.shape(scene,SP*0.9).setAttribute('d',`M640 ${GROUND} L656 ${GROUND-72} Q700 ${GROUND-104} 744 ${GROUND-70} L760 ${GROUND}Z`);
+Ink.pen(scene,SP*0.5).setAttribute('d',`M690 ${GROUND-34} L716 ${GROUND-34}`);
+const rockLabel=Ink.el('text',{x:705,y:GROUND+42,'text-anchor':'middle','font-family':"'NotoS',serif",'font-style':'italic','font-size':40,fill:'rgba(23,24,27,.55)'},scene);
+rockLabel.textContent='context';
+// the flying ticket (scene-space; the held one is the Runner's own)
+const flyG=Ink.el('g',{opacity:0},scene);
+const flyT=Ink.shape(flyG,SP*0.35);flyT.setAttribute('d','M-14 -8 L14 -8 Q20 0 14 8 L-14 8 Q-20 0 -14 -8Z');
+const flyE=Ink.pen(flyG,SP*0.25);flyE.setAttribute('d','M-6 -8 L-6 8');
+const runner=Cast.makeRunner(scene);
+const cap=document.getElementById('cap'), gr=grainDiv(.06);
+const run=Cast.gaits.run, PERIOD=run.period;
+const T_TRIP=1.0, X0=300;
+let phase=0.25,lastT=0;
+window.film={duration:2.6,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-lastT));lastT=t;
+  grain(gr,Math.floor(t*30));
+  const tripped=t>=T_TRIP;
+  let x,go,lean,armN,armF,ticket=1;
+  if(!tripped){
+    phase+=dt/PERIOD;
+    go=1;lean=14;armN=null;armF=null;
+    x=X0+run.speed*SCALE*t;
+  }else{
+    go=1-seg(t,T_TRIP,T_TRIP+0.28);
+    const rise=seg(t,T_TRIP+0.04,T_TRIP+0.42), settle=seg(t,T_TRIP+0.6,T_TRIP+1.25);
+    lean=14+lerp(0,26,rise)*(1-settle)+2*settle;
+    x=X0+run.speed*SCALE*T_TRIP+92*ease(seg(t,T_TRIP,T_TRIP+0.62));
+    const decay=1-seg(t,T_TRIP+0.35,T_TRIP+0.95);
+    armN=40+Math.sin((t-T_TRIP)*22)*85*decay+18*(1-decay);
+    armF=-30+Math.cos((t-T_TRIP)*19)*70*decay-14*(1-decay);
+    ticket=0;
+  }
+  runner.draw(t,{x:x,y:GROUND,dir:1,scale:SCALE,kind:'run',phase:phase,go:go,lean:lean,armN:armN,armF:armF,ticket:ticket,dt:dt||1/30});
+  // ticket flight: 1.22 -> 1.8, bezier from the hand to the ground
+  const fp=seg(t,T_TRIP+0.07,T_TRIP+0.65);
+  if(fp>0){
+    flyG.setAttribute('opacity',1);
+    const sx=x+66,sy=GROUND-192, ex=1120,ey=GROUND-12, cx=(sx+ex)/2+30, cy=GROUND-560;
+    const u=1-fp, px=u*u*sx+2*u*fp*cx+fp*fp*ex, py=u*u*sy+2*u*fp*cy+fp*fp*ey;
+    flyG.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(fp*640-20).toFixed(1)})`);
+  }
+  // caption
+  const cp=seg(t,1.95,2.4);
+  cap.style.opacity=String(cp);
+  cap.style.transform='translateY('+((1-ease(cp))*16)+'px)';
+}};
+</script></body></html>
