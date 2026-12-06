@@ -1,5 +1,5 @@
 import numpy as np, wave, subprocess, os
-SR=44100; DUR=38.0; N=int(SR*DUR)
+SR=44100; DUR=39.0; N=int(SR*DUR)
 mix=np.zeros(N,dtype=np.float64)
 def add(at,sig,gain=1.0):
     i=int(at*SR); j=min(N,i+len(sig))
@@ -67,74 +67,89 @@ def pad(at,dur,freqs,gain=.05,cut=.08):
     y=np.zeros(n)
     for k in range(1,n): y[k]=y[k-1]+cut*(s[k]-y[k-1])
     add(at,y*e*gain)
-# --- bed: sparse plucks intro (0-6) ---
+# --- v3 score: quiet hook -> stumble -> DROP -> crew -> relay -> UI -> valley -> DROP 2 -> lineup -> logo -> card ---
+# S1 bed + word pops
 pad(0,6.2,[110,164.8,220],.06)
 for k in range(5):
     add(1.0+k*.9,tone(660*(1+k%2*.5),660,.3,tau=.12),.05)
-# word pops S1 (words assemble ~0.35-1.15, 5 words)
-for i in range(5): add(.35+i*.12,pop(600+i*80),.5)
+for i in range(4): add(.35+i*.12,pop(600+i*80),.5)     # "One agent types fast."
 add(1.9,noise(.3,.3)*np.exp(-np.arange(int(SR*.3))/SR/.1),.3)  # scatter swish
-for i in range(3): add(2.55+i*.14,pop(560+i*90),.5)
-# S2 word pops + typing blips
-for i in range(4): add(3.6+i*.16,pop(620+i*70),.45)
-for k in range(13): add(4.35+k*.085,tick(2600),.22)
-# riser + DROP 1
-add(5.15,riser(.85),.5)
-add(6.0,impact(50,.6),.9); add(6.0,subdrop(1.0),.8); add(6.0,whoosh(.4,False),.4)
-add(6.34,impact(70,.4),.6)   # SKYE slam
-add(6.6,whoosh(.5),.5)        # zoom-through
-# S4 seed: ring ping + aperture + letter ticks
-add(7.25,tone(1568,1568,.6,tau=.3),.3)
-for i in range(4): add(8.0+i*.14,tick(1760),.4)
-add(9.1,pop(440),.4)          # dot settle
-# S5 orb: warm pad + land thump + ring draw zings
-pad(9.7,5.9,[98,146.8,196,293.7],.09)
-add(10.25,impact(48,.7),.7)   # sphere lands
-add(10.6,tone(880,1760,.4,env='lin'),.2); add(10.9,tone(660,1320,.4,env='lin'),.18)
-for k in range(9): add(11.3+k*.15,tick(2350),.16)  # tag typing
-# S6 UI: whoosh in, keyclicks, send
-add(15.6,whoosh(.45),.6); add(15.6,impact(60,.4),.5)
-rng=np.random.default_rng(11); tt=16.65
-while tt<19.0:
-    add(tt,keyclick(),.35); tt+=0.06+rng.random()*0.09
-add(16.58,tick(900,.05),.4)   # pill click
-add(19.9,impact(90,.3),.7); add(19.9,tick(1200,.06),.5)  # send
-add(20.15,pop(700),.4)        # Pip yay
-# S7 load
-add(20.6,whoosh(.35),.45)
-add(20.75,tone(1200,1200,.3,tau=.2),.15)
-# valley pad (20.6-25.6 quiet)
-pad(20.9,4.6,[130.8,196,261.6],.05)
-add(22.7,tone(523,523,1.2,tau=.6),.1); add(23.9,tone(659,659,1.0,tau=.5),.09)
-# riser + DROP 2 (montage)
-add(24.7,riser(.9),.55)
-add(25.6,impact(50,.6),.95); add(25.6,subdrop(1.1),.85)
-cuts=[26.2,26.75,27.35,27.9,28.5,29.05,29.5]
+for i in range(5): add(2.4+i*.11,pop(560+i*90),.5)     # "Real work is a relay."
+add(3.35,pop(760),.4)                                   # Pip peek
+# S2 the trip (3.6-6.2): footsteps, stumble, ticket flutter
+for k in range(4): add(3.62+k*.25,tick(300,.05),.5)     # footfalls
+add(4.6,noise(.28,.45)*np.exp(-np.arange(int(SR*.28))/SR/.06),.5)  # trip scuffle
+add(4.62,impact(80,.25),.45)
+for k in range(5): add(4.9+k*.07,tick(1800+k*200),.18)  # ticket spin flutter
+add(5.55,pop(500),.35)                                  # caption lands
+# DROP 1 (6.2)
+add(5.35,riser(.85),.5)
+add(6.2,impact(50,.6),.95); add(6.2,subdrop(1.0),.85); add(6.2,whoosh(.4,False),.4)
+add(6.55,whoosh(.4),.45)                                # zoom-through
+# S4 crew roll (7.2-10.6): four drum hits + card ticks
+for i,bt in enumerate([7.55,8.4,9.25,10.1]):
+    add(bt,impact(65+i*6,.4),.8)
+for i,ct in enumerate([8.0,8.85,9.7,10.45]): add(ct,pop(640+i*70),.4)
+# S5 relay (10.6-16.0): handoffs land on the beat
+pad(10.6,5.4,[98,146.8,196],.07)
+add(11.85,whoosh(.3),.45)                               # toss 1
+add(12.38,tick(1400,.05),.5)                            # catch 1
+for ht in [12.6,12.95]: add(ht,tick(900,.04),.5)        # hammer taps
+add(13.22,whoosh(.3),.45)                               # toss 2
+add(13.75,tick(1400,.05),.5)                            # catch 2
+add(14.0,tone(1200,1800,.25,env='lin'),.18)             # magnifier slide
+add(15.05,impact(70,.5),.9); add(15.05,noise(.15,.4)*np.exp(-np.arange(int(SR*.15))/SR/.02),.5)  # STAMP
+add(15.05,riser(.8),.35)                                # punch-in riser
+# S6 UI (16.0-21.5): whoosh in, keyclicks, send, approval chime, result
+add(16.0,whoosh(.45),.55); add(16.0,impact(60,.4),.45)
+rng=np.random.default_rng(11); tt=16.85
+while tt<18.35:
+    add(tt,keyclick(),.32); tt+=0.06+rng.random()*0.09
+add(16.75,tick(900,.05),.4)                             # pill click
+add(18.95,impact(90,.3),.6); add(18.95,tick(1200,.06),.5)  # send
+add(19.35,whoosh(.3),.35)                               # approval card in
+add(20.15,tone(880,1318,.35,tau=.25),.35)               # approve chime
+add(20.3,pop(700),.4)                                   # Pip yay
+add(20.7,whoosh(.3),.3); add(20.85,pop(560),.35)        # result + line
+# S7 load (21.5-23.3): the dip
+add(21.5,whoosh(.35),.4)
+pad(21.8,1.5,[130.8,196],.05)
+for bt in [22.0,22.35]: add(bt,tick(1568),.25)          # "handing off…" blips
+# S8 serif (23.3-26.0): near silence, breath, word ticks
+pad(23.3,2.6,[130.8,196,261.6],.04)
+for i in range(6): add(23.55+i*.13,tick(2093,.03),.22)
+for i in range(5): add(24.45+i*.13,tick(2093,.03),.22)
+add(25.5,tone(523,523,1.0,tau=.5),.08)
+# DROP 2 montage (26.0-31.5): subdrop + impact per cut
+add(25.15,riser(.85),.55)
+add(26.0,impact(50,.6),.95); add(26.0,subdrop(1.1),.85)
+cuts=[26.6,27.1,27.7,28.2,28.7,29.3,29.8,30.3,30.85]
 for i,ct in enumerate(cuts):
-    add(ct,impact(70,.28),.6)
-    add(ct-0.12,whoosh(.28,up=i%2==0),.4)
-add(29.62,boing(.4),.5)       # tumble
-# S10 lineup pops + roll + stickers
-for i in range(4): add(30.0+i*.16,pop(500+i*90),.5)
-add(31.05,tone(400,900,.55,env='none'),.25)  # roll whistle
-for i,fq in enumerate([560,660,760]): add(31.5+i*.22,pop(fq),.5)
-# S11 logo rebuild
-add(32.6,whoosh(.4),.5)
-add(32.75,tone(1568,1568,.5,tau=.3),.25)
-for i in range(4): add(33.3+i*.12,tick(1760),.4)
-add(34.3,impact(60,.5),.6)
-# S12 end: shimmer + stingers
-add(35.0,shimmer(2.8),.4)
-pad(35.0,3.0,[110,220,330],.06)
-for st in [36.5,37.0,37.35]: add(st,impact(65,.45),.75)
-add(37.3,tone(880,880,.7,tau=.4),.2)
+    add(ct,impact(70,.26),.55)
+    add(ct-0.1,whoosh(.26,up=i%2==0),.35)
+add(27.25,tick(750,.05),.5)                             # workshop sparks
+add(29.3,boing(.4),.5)                                  # runner roll
+# S10 lineup groove (31.5-34.0)
+pad(31.5,2.5,[98,147,196],.07)
+for i in range(4): add(31.5+i*.14,pop(500+i*90),.5)
+for k in range(8): add(31.9+k*.28,tick(2200,.025),.18)  # hats
+# S11 logo (34.0-36.4)
+add(34.0,whoosh(.4),.5)
+add(34.15,tone(1568,1568,.5,tau=.3),.25)
+for i in range(4): add(34.7+i*.12,tick(1760),.35)
+add(35.7,impact(60,.5),.55)
+# S12 end (36.4-39.0): shimmer, resolve, last tick
+add(36.4,shimmer(2.4),.35)
+pad(36.4,2.5,[110,220,330],.055)
+add(37.6,pop(600),.35)                                  # Pip wave
+add(38.4,tick(1760,.05),.4)                             # one last tick
 # master: soft clip + fades + normalize
 mix=np.tanh(mix*0.9)
 mix*=np.minimum(1,np.arange(N)/SR/0.15)
 mix*=np.minimum(1,(DUR-np.arange(N)/SR)/0.5)
 mix/= (np.abs(mix).max()/0.94)
 out=(mix*32767).astype(np.int16)
-w=wave.open('/tmp/skyevid/skye-launch/assets/audio/sfx-mix.wav','wb')
+w=wave.open('assets/audio/sfx-mix.wav','wb')
 w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes(out.tobytes());w.close()
-subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/skyevid/skye-launch/assets/audio/sfx-mix.wav','-c:a','aac','-b:a','192k','/tmp/skyevid/skye-launch/assets/audio/sfx-mix.m4a'],check=True)
-print('audio done', os.path.getsize('/tmp/skyevid/skye-launch/assets/audio/sfx-mix.m4a'))
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i','assets/audio/sfx-mix.wav','-c:a','aac','-b:a','192k','assets/audio/sfx-mix.m4a'],check=True)
+print('audio done', os.path.getsize('assets/audio/sfx-mix.m4a'))
