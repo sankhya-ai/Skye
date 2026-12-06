@@ -104,10 +104,10 @@ const Cast=(()=>{
       const mv=st.map==null?0:st.map;
       mapG.setAttribute('opacity',f(mv));
       if(mv>0.01){
-        const wdt=14*Math.min(1,mv*1.4);
+        const wdt=22*Math.min(1,mv*1.4);
         mapG.setAttribute('transform',`translate(${f(hand[0]+2)} ${f(hand[1]-2)}) rotate(${f(-8+(st.mapTilt||0))})`);
-        map.setAttribute('d',`M0 -6 L${f(wdt)} -6 L${f(wdt)} 6 L0 6Z`);
-        route.setAttribute('d',`M2 3 Q${f(wdt*0.4)} -4 ${f(wdt*0.62)} 0 T${f(wdt-2.4)} -1.5`);
+        map.setAttribute('d',`M0 -9 L${f(wdt)} -9 L${f(wdt)} 9 L0 9Z`);
+        route.setAttribute('d',`M2.4 4.5 Q${f(wdt*0.4)} -6 ${f(wdt*0.62)} 0 T${f(wdt-3)} -2.2`);
       }
     }};
   }
@@ -145,12 +145,12 @@ const Cast=(()=>{
     const F=baseFigure(svg,4.0,3.4);
     const visor=paint(F.mid,'#2e7d4f',PEN*0.6);
     const headEl=headEllipse(F.mid);
-    const magG=el('g',{},F.props), magRim=el('circle',{r:3.6,fill:'none',stroke:'currentColor','stroke-width':PEN*0.8},magG), magGlass=el('circle',{r:3.6,fill:'rgba(46,125,79,.12)'},magG), magHandle=pen(magG,PEN*0.8);
+    const magG=el('g',{},F.props), magRim=el('circle',{r:5.2,fill:'none',stroke:'currentColor','stroke-width':PEN*0.8},magG), magGlass=el('circle',{r:5.2,fill:'rgba(46,125,79,.12)'},magG), magHandle=pen(magG,PEN*0.8);
     const stampG=el('g',{},F.props), stampBody=blot(stampG), stampFace=paint(stampG,'#2e7d4f',PEN*0.5);
     return{g:F.g,draw(t,st){
       const{p,sh,b,hc}=drawBase(F,st,90);
       headEl.setAttribute('cx',f(hc[0]));headEl.setAttribute('cy',f(hc[1]));
-      visor.setAttribute('d',`M${f(hc[0]-4.2)} ${f(hc[1]-4)} L${f(hc[0]+4.4)} ${f(hc[1]-4)} L${f(hc[0]+4.4)} ${f(hc[1]-2.2)} L${f(hc[0]-4.2)} ${f(hc[1]-2.2)}Z`);
+      visor.setAttribute('d',`M${f(hc[0]-4.4)} ${f(hc[1]-1.6)} L${f(hc[0]+4.6)} ${f(hc[1]-1.6)} L${f(hc[0]+4.6)} ${f(hc[1]+0.4)} L${f(hc[0]-4.4)} ${f(hc[1]+0.4)}Z`);
       const aF=st.armF==null?swingArm(p,0,st.go,18):st.armF;
       const aN=st.armN==null?swingArm(p,1,st.go,16):st.armN;
       const handF=arm(F.farArm,[sh[0]-1,sh[1]+2],aF,10);
@@ -160,8 +160,8 @@ const Cast=(()=>{
       magG.setAttribute('opacity',f(mv));
       if(mv>0.01){
         magG.setAttribute('transform',`translate(${pt(handN)}) rotate(${f(st.magTilt||0)})`);
-        magRim.setAttribute('cx','2.4');magRim.setAttribute('cy','-3');magGlass.setAttribute('cx','2.4');magGlass.setAttribute('cy','-3');
-        magHandle.setAttribute('d','M0 0 L1.4 -1.7');
+        magRim.setAttribute('cx','3.4');magRim.setAttribute('cy','-4.4');magGlass.setAttribute('cx','3.4');magGlass.setAttribute('cy','-4.4');
+        magHandle.setAttribute('d','M0 0 L2 -2.5');
       }
       // stamp in the far hand
       const sv=st.stamp==null?0:st.stamp;

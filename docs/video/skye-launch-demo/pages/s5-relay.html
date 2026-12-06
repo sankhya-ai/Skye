@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'NotoS';src:url('../assets/fonts/NotoSerif-Italic.ttf');font-weight:600;font-style:italic}
+html,body{margin:0;height:100%;overflow:hidden;background:#f6f6f4}
+svg{position:absolute;inset:0;width:100%;height:100%}
+svg .pp{fill:#fdfdfc}
+.cap{position:absolute;left:110px;bottom:120px;font-family:'NotoS',serif;font-style:italic;font-weight:600;font-size:58px;color:#17181b;letter-spacing:-1px;opacity:0}
+</style></head><body>
+<svg id="svg" viewBox="0 0 1920 1080"></svg>
+<div class="cap" id="cap1">Every handoff on the record.</div>
+<div class="cap" id="cap2">Nothing ships until review says pass.</div>
+<script src="fx.js"></script><script src="ink.js"></script><script src="cast.js"></script>
+<script>
+const W=1920,H=1080,GROUND=780,SC=3.2;
+const svg=document.getElementById('svg');
+const {filter}=Ink.inkDefs(svg,'s5');
+const cam=Ink.el('g',{},svg), scene=Ink.el('g',{filter},cam);
+const SP=3.0;
+// street
+Ink.pen(scene,SP*0.9).setAttribute('d',`M40 ${GROUND} L1880 ${GROUND} M40 ${GROUND+10} L1880 ${GROUND+10}`);
+Ink.pen(scene,SP*0.45).setAttribute('d',Array.from({length:20},(_,i)=>`M${i*96+40} ${GROUND} l0 10`).join(' '));
+// faint skyline
+const sky=Ink.pen(scene,SP*0.4);sky.setAttribute('opacity',.28);sky.setAttribute('d',
+ 'M120 '+GROUND+' L120 520 L260 520 L260 '+GROUND+' M320 '+GROUND+' L320 580 L420 580 L420 '+GROUND+
+ ' M1560 '+GROUND+' L1560 500 L1700 500 L1700 '+GROUND+' M1740 '+GROUND+' L1740 570 L1830 570 L1830 '+GROUND+
+ ' M160 520 L160 470 M200 520 L200 470 M1600 500 L1600 450 M1650 500 L1650 450');
+// the stool the ticket lands on for the stamp
+const stoolX=1360,stoolY=648;
+Ink.pen(scene,SP*0.8).setAttribute('d',`M${stoolX-46} ${stoolY} L${stoolX+46} ${stoolY} M${stoolX-34} ${stoolY} L${stoolX-40} ${GROUND} M${stoolX+34} ${stoolY} L${stoolX+40} ${GROUND}`);
+// characters
+const scout=Cast.makeScout(scene),chip=Cast.makeChip(scene),lens=Cast.makeLens(scene);
+// the travelling ticket (scene space)
+const tkG=Ink.el('g',{},scene);
+const tk=Ink.shape(tkG,SP*0.32);tk.setAttribute('d','M-16 -9 L16 -9 Q23 0 16 9 L-16 9 Q-23 0 -16 -9Z');
+const tkE=Ink.pen(tkG,SP*0.22);tkE.setAttribute('d','M-7 -9 L-7 9');
+const passT=Ink.el('text',{x:2.5,y:5.5,'text-anchor':'middle','font-family':"'NotoS',serif",'font-style':'italic','font-weight':600,'font-size':11.5,fill:'#2e7d4f',opacity:0},tkG);
+passT.textContent='PASS';
+const gr=grainDiv(.06);
+const cap1=document.getElementById('cap1'),cap2=document.getElementById('cap2');
+// anchors: scene position of a figure-local point
+const anch=(cx,lx,ly)=>[cx+SC*(lx-40),GROUND+SC*(ly-120)];
+// hand solver matching cast.js arm()
+function hand(cx,shx,shy,deg,bend,l1=17,l2=16){
+  const a=deg*Math.PI/180,b=(deg+bend)*Math.PI/180;
+  const ex=shx+l1*Math.sin(a),ey=shy+l1*Math.cos(a);
+  return anch(cx,ex+l2*Math.sin(b),ey+l2*Math.cos(b));
+}
+const SCOUT_X=430,CHIP_X=940,LENS_X=1400;
+// beats
+const T1=1.25,FLY1=[1.25,1.78],T2=2.62,FLY2=[2.62,3.15],STAMP=4.45;
+let lastT=0;
+// piecewise ticket position
+function ticketPos(t){
+  const hS=hand(SCOUT_X,42,43,86,10);          // scout near hand
+  const hC=hand(CHIP_X,40,43,-100,12);         // chip far hand (catch)
+  const hL=hand(LENS_X,40,43,-100,12);         // lens far hand (catch)
+  const insp=anch(LENS_X,52,40);               // in front of lens's face
+  const rest=[stoolX,stoolY-12];
+  if(t<FLY1[0])return[p( hS[0],hS[1]),-24];
+  if(t<FLY1[1]){const u=ease(seg(t,FLY1[0],FLY1[1]));return[bz(hS,[ (hS[0]+hC[0])/2,Math.min(hS[1],hC[1])-260],hC,u),lerp(-24,150,u)];}
+  if(t<FLY2[0])return[p(hC[0],hC[1]),150];
+  if(t<FLY2[1]){const u=ease(seg(t,FLY2[0],FLY2[1]));return[bz(hC,[(hC[0]+hL[0])/2,Math.min(hC[1],hL[1])-280],hL,u),lerp(150,330,u)];}
+  if(t<3.5)return[p(hL[0],hL[1]),330];
+  if(t<3.9){const u=ease(seg(t,3.5,3.9));return[p(lerp(hL[0],insp[0],u),lerp(hL[1],insp[1],u)),lerp(330,380,u)];}
+  if(t<4.25)return[p(insp[0],insp[1]),380];
+  const u=ease(seg(t,4.25,4.45));
+  return[p(lerp(insp[0],rest[0],u),lerp(insp[1],rest[1],u)),lerp(380,364,u)];
+}
+function p(x,y){return[x,y];}
+function bz(a,c,b,u){const v=1-u;return[v*v*a[0]+2*v*u*c[0]+u*u*b[0],v*v*a[1]+2*v*u*c[1]+u*u*b[1]];}
+window.film={duration:5.4,ready:document.fonts.ready,frame(t){
+  const dt=Math.max(0,Math.min(0.1,t-lastT));lastT=t;
+  grain(gr,Math.floor(t*30));
+  const idle=ph=>({kind:'walk',phase:ph,go:0,dt:dt||1/30});
+  // Scout: offers the ticket, flicks at T1, then lowers and watches
+  const flick=seg(t,T1-0.12,T1+0.1), settle1=seg(t,T1+0.15,T1+0.6);
+  scout.draw(t,{x:SCOUT_X,y:GROUND,dir:1,scale:SC,...idle(0.6),lean:6+2*Math.sin(t*2),
+    armN:lerp(86,34,flick)*(1-settle1)+12*settle1,armF:-18,map:0});
+  // Chip: catch, two hammer taps, flick at T2
+  const cReady=seg(t,T1+0.1,FLY1[1]), cHold=1-seg(t,T2-0.1,T2+0.12);
+  const ham=seg(t,1.85,2.5);
+  const taps=ham>0?Math.abs(Math.sin((t-1.85)*9.5)):0;
+  chip.draw(t,{x:CHIP_X,y:GROUND,dir:1,scale:SC,...idle(0.1),lean:2+2*Math.sin(t*2+1),
+    armF:lerp(-18,-100,cReady)*(cHold)+lerp(-100,-34,seg(t,T2-0.08,T2+0.1))*(1-cHold),
+    armN:ham>0?lerp(30,118,taps):14,hammerTilt:ham>0?lerp(-30,16,taps):-30});
+  // Lens: catch, inspect with magnifier, stamp PASS
+  const lReady=seg(t,T2+0.1,FLY2[1]), lFree=seg(t,3.9,4.2);
+  const raise=seg(t,4.2,4.38), slam=seg(t,4.38,4.5);
+  lens.draw(t,{x:LENS_X,y:GROUND,dir:1,scale:SC,...idle(0.3),lean:-2+2*Math.sin(t*2+2),
+    armF:lFree<1?lerp(-18,-100,lReady):lerp(-100,-30,slam)*(1-0)+lerp(-100,-96,raise)*(1-slam),
+    armN:lerp(8,96,seg(t,3.3,3.7)),
+    mag:seg(t,3.35,3.6),stamp:lFree,stampTilt:lerp(-96,-30,slam)});
+  // ticket
+  const[tp,tr]=ticketPos(t);
+  tkG.setAttribute('transform',`translate(${tp[0].toFixed(1)} ${tp[1].toFixed(1)}) rotate(${tr.toFixed(1)})`);
+  // PASS imprint blooms on the slam
+  const pp=seg(t,STAMP,STAMP+0.16);
+  passT.setAttribute('opacity',pp.toFixed(2));
+  passT.setAttribute('transform',`scale(${(1.7-0.7*ease(pp)).toFixed(2)})`);
+  // camera punch-in on the review
+  const cu=ease(seg(t,4.45,5.25)), cs=1+0.45*cu;
+  cam.setAttribute('transform',`translate(${stoolX} ${stoolY-40}) scale(${cs.toFixed(3)}) translate(${-stoolX} ${-(stoolY-40)})`);
+  // captions
+  const c1=seg(t,0.9,1.3)*(1-seg(t,3.6,3.9));
+  cap1.style.opacity=String(c1);
+  const c2=seg(t,3.9,4.3);
+  cap2.style.opacity=String(c2);
+}};
+</script></body></html>
