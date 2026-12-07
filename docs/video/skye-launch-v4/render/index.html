@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Archivo Black';src:url('node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2') format('woff2');}
+@font-face{font-family:'InterB';font-weight:700;src:url('node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2') format('woff2');}
+@font-face{font-family:'InterM';font-weight:500;src:url('node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2') format('woff2');}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000}
+canvas{position:absolute;left:0;top:0}
+.ov{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+#vig{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(10,4,20,.55) 100%)}
+.cap{position:absolute;font-family:'Archivo Black';color:#fff;text-align:center;white-space:nowrap;opacity:0;will-change:transform}
+.pill{position:absolute;font-family:'InterB';font-weight:700;color:#1b1226;background:#ffe27a;border-radius:999px;padding:14px 34px;font-size:44px;opacity:0;white-space:nowrap;box-shadow:0 8px 0 #1b1226}
+#card{position:absolute;left:1270px;top:60px;width:660px;border-radius:28px;background:#fffaf0;box-shadow:0 14px 0 #1b1226,0 0 0 6px #1b1226;font-family:'InterB';font-weight:700;color:#1b1226;opacity:0;padding:34px 38px 38px;box-sizing:border-box}
+#card .who{font-size:34px}
+#card .sub{font-family:'InterM';font-weight:500;font-size:28px;color:#5b4a66;margin-top:10px}
+#card code{display:block;background:#1b1226;color:#ffe27a;font-family:monospace;font-size:34px;border-radius:14px;padding:16px 22px;margin-top:20px}
+#card .btns{display:flex;gap:22px;margin-top:28px}
+#card .b{flex:1;text-align:center;border-radius:16px;padding:18px 0;font-size:34px;box-shadow:0 6px 0 #1b1226;border:4px solid #1b1226}
+#deny{background:#fff}
+#approve{background:#7be0a0}
+#cursor{position:absolute;width:44px;height:44px;opacity:0}
+#flash{background:#fff;opacity:0}
+#fade{background:#000;opacity:0}
+</style></head>
+<body>
+<div id="stage">
+ <canvas id="c" width="1920" height="1080"></canvas>
+ <div class="ov" id="vig"></div>
+ <div class="ov" id="flash"></div>
+ <div id="caps" class="ov"></div>
+ <div id="card"><div class="who">Bolt wants to run:</div><code>npm install</code><div class="sub">Outside policy. It waits for your OK.</div><div class="btns"><div class="b" id="deny">Deny</div><div class="b" id="approve">Approve</div></div></div>
+ <svg id="cursor" viewBox="0 0 24 24"><path d="M3 2l16 9-7 2-3 7z" fill="#fff" stroke="#1b1226" stroke-width="1.6" stroke-linejoin="round"/></svg>
+ <div class="ov" id="fade"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module" src="scene.js"></script>
+</body></html>
